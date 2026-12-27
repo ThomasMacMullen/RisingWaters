@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current baseline: **v0.3 Stable** (Core Gameplay). Next milestone: **v0.4 Alpha 1** (Main Menu).
+Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 1** (Main Menu), accepted 2026-12-26. Next proposed milestone: **v0.4 Alpha 2** (Settings and Preferences).
 
 ## Core gameplay
 
@@ -21,6 +21,13 @@ Current baseline: **v0.3 Stable** (Core Gameplay). Next milestone: **v0.4 Alpha 
 - [x] **v0.3 RC1**: accepted for stable publication; release regression checks passed
 - [x] **v0.3**: stable core gameplay release; no rule or balance changes after RC1
 
+## v0.4: Player experience
+
+- [x] **Alpha 1:** Original title menu, controls/help, 2–4 team and seed configuration, independent gameplay profiles, deployment preferences, calm practice, exit and confirmed return to menu. Existing CLI retained.
+- [x] **Alpha 1 acceptance:** Project owner accepted the build on 2026-12-26; 257 engine tests and both six-job CI runs passed.
+- [ ] **Proposed Alpha 2: Settings and Preferences.** Persistent player preferences and a settings screen.
+- [ ] Subsequent updates: Interactive tutorial, event history, save/load.
+
 ## Proposed subsequent releases
 
 | Release | Goal |
@@ -33,7 +40,7 @@ Current baseline: **v0.3 Stable** (Core Gameplay). Next milestone: **v0.4 Alpha 
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
 
-After v0.3 stable, begin v0.4 Alpha 1 with the main menu, new-game configuration (teams, seed and gameplay profiles), controls/help and quit. Further settings, tutorial and save/load follow in separate updates.
+After accepting Alpha 1, further settings, tutorial, event history and save/load follow in separate updates.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 
