@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4 Alpha 2: Settings and Preferences (development candidate)
+
+- Add a Settings option to the title screen, with Display & Camera, Game Defaults and Audio tabs.
+- Store versioned preferences in a per-user JSON file; validate individual fields, recover missing/malformed files safely, and atomically replace files on explicit Save Changes.
+- Add native borderless fullscreen or four window-size presets (restart required), fit window size to the detected monitor, and introduce `--safe-display` recovery and `--settings-file` alternate settings paths.
+- Add independently adjustable pan/orbit and zoom rates, default expedition configuration and independent future music/sound-effect volumes.
+- Preserve draft settings across tabs; Cancel/Esc discards changes, Restore Defaults resets the draft, and failed saves leave committed preferences unchanged. CLI launch overrides and the original direct-launch behavior are retained.
+- No new audio playback or changes to game rules, balance, turn sequence or scoring. Manual desktop acceptance remains pending.
+
 ## v0.4 Alpha 1: Main Menu (accepted 2026-12-26)
 
 - Add an original title screen, New Game, Controls & Help, and Quit.

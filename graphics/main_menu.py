@@ -23,13 +23,15 @@ DARK = rgb(11, 35, 46)
 
 
 class MainMenu(Entity):
-    def __init__(self, config, launch, quit_game, discard, resume):
+    def __init__(self, config, launch, quit_game, discard, resume, *, settings, warning=''):
         super().__init__(parent=camera.ui, name="main_menu")
         self.config = config
         self.launch = launch
         self.quit_game = quit_game
         self.discard = discard
         self.resume = resume
+        self.settings = settings
+        self.warning = warning
         self.page = None
         self.seed_field = None
         self.screen = None
@@ -101,7 +103,7 @@ class MainMenu(Entity):
         self._text("EXPEDITION STRATEGY", -.34, -.298, .80, TEAL, centered=True)
 
     def show_home(self):
-        if self.seed_field is not None:
+        if self.screen == 'setup' and self.seed_field is not None:
             try:
                 self.config = self.config.with_seed_text(self.seed_field.text)
             except ValueError:
@@ -114,10 +116,13 @@ class MainMenu(Entity):
         self._text("RISING", .325, .269, 2.65, CREAM, centered=True)
         self._text("WATERS", .325, .181, 2.65, TEAL, centered=True)
         self._text("Evacuate. Recover. Survive.", .325, .088, .91, MUTED, centered=True)
-        self.new_game_button = self._button("New Game", .325, -.023, .50, self.show_setup, primary=True)
-        self.controls_button = self._button("Controls & Help", .325, -.111, .50, self.show_help)
-        self.quit_button = self._button("Quit", .325, -.199, .50, self.quit_game)
-        self._text(f"v{VERSION}  |  Local 2-4 players", .325, -.316, .77, MUTED, centered=True)
+        self.new_game_button = self._button("New Game", .325, .003, .50, self.show_setup, primary=True, height=.060)
+        self.settings_button = self._button("Settings", .325, -.074, .50, self.settings, height=.060)
+        self.controls_button = self._button("Controls & Help", .325, -.151, .50, self.show_help, height=.060)
+        self.quit_button = self._button("Quit", .325, -.228, .50, self.quit_game, height=.060)
+        self._text(f"v{VERSION}  |  Local 2-4 players", .325, -.338, .77, MUTED, centered=True)
+        if self.warning:
+            self._text(self.warning, 0, -.452, .79, GOLD, centered=True)
 
     def _choice(self, name, label, y, choices):
         self._text(label, -.60, y, 1.0, CREAM)
@@ -210,7 +215,7 @@ class MainMenu(Entity):
         if self.screen == "confirm":
             self.resume()
             return True  # Consume Esc so the resumed board cannot reopen the dialog.
-        if self.screen in ("setup", "help"):
+        if self.screen in ("setup", "help", "settings"):
             self.show_home()
             return True
 

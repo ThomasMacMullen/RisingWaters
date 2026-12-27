@@ -1,24 +1,27 @@
 """Rising Waters: launch the island evacuation strategy game."""
 import argparse
+import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from game import VERSION
 from game.balance import ALPHA8, STANDARD, PACES, BASELINE, TUNED, CREW_BALANCES, FLEET_BASELINE, FLEET_TUNED, FLEET_BALANCES
 from game.board import DEFAULT_SEED, Hex, generate_board
 from game.deployment import CREW_PER_TEAM
 from game.configuration import GameConfig
+from game.preferences import Preferences, PreferenceStore, display_plan
 
 
 def main():
     parser=argparse.ArgumentParser(description="Rising Waters evacuation strategy game")
     parser.add_argument("--version",action="version",version=f"Rising Waters v{VERSION}")
-    parser.add_argument("--pace",choices=PACES,default=STANDARD.key,help="standard: 5 AP / 4-round tide; alpha8: 4 AP / 3-round tide")
-    parser.add_argument("--crew-balance",choices=CREW_BALANCES,default=TUNED.key,help="tuned: revised crew and treasure balance; beta1: original Beta 1 values")
-    parser.add_argument("--fleet-balance",choices=FLEET_BALANCES,default=FLEET_TUNED.key,help="tuned: scaled fleet and marine cadence; beta1: original fleet and hazards")
-    parser.add_argument("--seed",type=int,default=DEFAULT_SEED,help="procedural island seed")
-    parser.add_argument("--players",type=int,choices=(2,3,4),default=2,help="number of expedition teams")
-    parser.add_argument("--auto-deploy",action="store_true",help="start with the crew automatically placed")
+    parser.add_argument("--pace",choices=PACES,default=None,help="standard: 5 AP / 4-round tide; alpha8: 4 AP / 3-round tide")
+    parser.add_argument("--crew-balance",choices=CREW_BALANCES,default=None,help="tuned: revised crew and treasure balance; beta1: original Beta 1 values")
+    parser.add_argument("--fleet-balance",choices=FLEET_BALANCES,default=None,help="tuned: scaled fleet and marine cadence; beta1: original fleet and hazards")
+    parser.add_argument("--seed",type=int,default=None,help="procedural island seed")
+    parser.add_argument("--players",type=int,choices=(2,3,4),default=None,help="number of expedition teams")
+    parser.add_argument("--auto-deploy",action="store_true",default=None,help="start with the crew automatically placed")
     parser.add_argument("--start",action="store_true",help="auto-deploy and begin a match")
-    parser.add_argument("--calm",action="store_true",help="disable flooding, ocean events and marine threats for maneuver practice")
+    parser.add_argument("--calm",action=argparse.BooleanOptionalAction,default=None,help="disable flooding, ocean events and marine threats for maneuver practice")
     parser.add_argument("--no-events",action="store_true",help="keep flooding, disable ocean events")
     parser.add_argument("--legacy-vessels",action="store_true",help="use Alpha 3 vessel rules (open helm, no transfers or abandonment)")
     parser.add_argument("--no-creatures",action="store_true",help="disable mobile marine hazards")
@@ -29,6 +32,8 @@ def main():
     parser.add_argument("--no-discoveries",action="store_true",help="disable submerged-hex discoveries")
     parser.add_argument("--classic-turns",action="store_true",help="practice with the v0.2 turn flow (no player-selected coastal stress)")
     parser.add_argument("--direct",action="store_true",help="bypass the menu and enter expedition setup")
+    parser.add_argument("--settings-file",type=Path,help="use a different player preferences JSON file")
+    parser.add_argument("--safe-display",action="store_true",help="ignore saved display settings for this launch")
     parser.add_argument("--menu-smoke-test",action="store_true",help=argparse.SUPPRESS)
     parser.add_argument("--smoke-test",action="store_true",help=argparse.SUPPRESS)
     parser.add_argument("--screenshot",type=Path,help=argparse.SUPPRESS)
@@ -38,7 +43,17 @@ def main():
     offscreen = args.smoke_test or args.menu_smoke_test
     if args.screenshot and not offscreen:
         parser.error("--screenshot requires a smoke test")
-    config = GameConfig.from_args(args)
+    # Offscreen tests never read or write the player's real preferences.
+    store = None if offscreen else PreferenceStore(args.settings_file)
+    loaded = store.load() if store is not None else None
+    preferences = loaded.preferences if loaded is not None else Preferences()
+    warning = loaded.warning if loaded is not None else ""
+    if warning:
+        print(f"Rising Waters: {warning}", file=sys.stderr)
+    launch_direct = bool(args.direct or args.start or args.auto_deploy)
+    config = GameConfig.from_args(args, preferences.game_defaults())
+    # Historical regression cases use these concrete (resolved) attributes.
+    args.seed, args.players = config.seed, config.players
     # Import graphics only after command-line parsing, so --help needs no engine.
     try:
         if offscreen:
@@ -51,20 +66,39 @@ def main():
         parser.exit(1, "Rising Waters needs Ursina and Panda3D. Install dependencies with:\n"
                        "  python -m pip install -r requirements.txt\n")
     from graphics.island_scene import IslandScene
-    app=Ursina(title=f"Rising Waters | v{VERSION}",size=(1280,720),fullscreen=False,
-               borderless=False,development_mode=False,editor_ui_enabled=False,
+    monitor = None
+    if not offscreen:
+        try:
+            from screeninfo import get_monitors
+            monitors = get_monitors()
+            monitor = next((m for m in monitors if m.is_primary), monitors[0] if monitors else None)
+        except Exception:
+            # Monitor detection is a convenience, not a startup dependency.
+            pass
+    plan = display_plan(preferences, (monitor.width, monitor.height) if monitor else None,
+                        safe=args.safe_display or offscreen)
+    if plan.warning:
+        print(f"Rising Waters: {plan.warning}", file=sys.stderr)
+    app=Ursina(title=f"Rising Waters | v{VERSION}",size=plan.size,fullscreen=plan.fullscreen,
+               borderless=plan.fullscreen,development_mode=False,editor_ui_enabled=False,
                window_type='offscreen' if offscreen else 'onscreen')
+    if plan.fullscreen and monitor is not None:
+        window.position = (monitor.x, monitor.y)
+        window.size = plan.size
     window.color=color.rgb32(17,75,103)
     window.update_aspect_ratio()
     if not args.smoke_test:
         from graphics.application_flow import ApplicationFlow
-        flow = ApplicationFlow(config)
         if args.menu_smoke_test:
             from graphics.menu_smoke import run_menu_smoke
-            run_menu_smoke(app, flow, config, args.screenshot)
+            with TemporaryDirectory(prefix="rising-waters-test-") as temp:
+                test_store = PreferenceStore(Path(temp) / "settings.json")
+                flow = ApplicationFlow(config, test_store, preferences)
+                run_menu_smoke(app, flow, config, args.screenshot)
             app.destroy()
             return
-        if args.direct or args.start or args.auto_deploy:
+        flow = ApplicationFlow(config, store, preferences, warning=warning or plan.warning)
+        if launch_direct:
             flow.start(config, start_match=args.start)
         app.run()
         return

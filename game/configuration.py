@@ -50,9 +50,16 @@ class GameConfig:
                 raise ValueError(f"Unknown gameplay profile: {value}")
 
     @classmethod
-    def from_args(cls, args):
-        options = {key: getattr(args, key) for key in cls.__dataclass_fields__}
-        options["auto_deploy"] = args.auto_deploy or args.start
+    def from_args(cls, args, defaults=None):
+        defaults = cls() if defaults is None else defaults
+        options = {key: (getattr(args, key) if getattr(args, key) is not None
+                         else getattr(defaults, key))
+                   for key in cls.__dataclass_fields__}
+        if args.start or args.auto_deploy:
+            options["auto_deploy"] = True
+        elif getattr(args, "direct", False):
+            # --direct remains manual setup even with a saved Auto-fill default.
+            options["auto_deploy"] = False
         return cls(**options)
 
     @property
