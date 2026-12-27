@@ -2,7 +2,9 @@
 
 ## v0.4 Alpha 1: Main Menu
 
-Use the candidate source on a working Python 3.12/Ursina installation.
+**Milestone accepted:** The project owner accepted v0.4 Alpha 1 on 2026-12-26. The automated engine and graphical CI suites passed. The following checklist remains available for repeatable manual regression testing; individual manual results were not separately reported.
+
+Use the accepted source on a working Python 3.12/Ursina installation.
 
 - [ ] Run `python main.py --version`; expect `Rising Waters v0.4 Alpha 1`.
 - [ ] Run `python main.py` without parameters. Verify the title screen, version, New Game, Controls & Help and Quit. Resize the window and check readability.

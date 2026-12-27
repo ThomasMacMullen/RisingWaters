@@ -1,6 +1,6 @@
 # Getting started with Rising Waters v0.4 Alpha 1
 
-Version 0.4 Alpha 1 is the main-menu development candidate based on the stable
+Version 0.4 Alpha 1 is the accepted main-menu development milestone based on the stable
 v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
@@ -74,6 +74,6 @@ players share the same computer. Exit or restart discards the current match.
 ## Troubleshooting and regression checks
 
 Use the [Alpha 1 acceptance checklist](acceptance.md#v04-alpha-1-main-menu)
-to reproduce behaviors. For this candidate the version command prints
+to reproduce behaviors. For this milestone the version command prints
 `Rising Waters v0.4 Alpha 1`. Report anything unexpected, including the seed, number
 of teams, selected profiles, phase, and the steps that produced the problem.

@@ -1,13 +1,13 @@
 # Changelog
 
-## v0.4 Alpha 1: Main Menu (development candidate)
+## v0.4 Alpha 1: Main Menu (accepted 2026-12-26)
 
 - Add an original title screen, New Game, Controls & Help, and Quit.
 - Configure team count, signed integer or random island seed, independent pace, crew and fleet profiles, full hazards or calm practice, and manual or automatic deployment.
 - Start through the menu by default; retain `--direct`, `--auto-deploy`, `--start` and other command-line launch switches.
 - Request return to menu with Esc and explicitly confirm discarding the expedition; cancel preserves the exact match. New games do not reuse board or match entities.
 - Share validated, engine-independent launch configuration between CLI and menu; add offscreen menu lifecycle and configuration regressions.
-- Preserve v0.3 turn rules, scores, tide, fleet, artifacts, crew and marine hazards. Desktop acceptance pending.
+- Preserve v0.3 turn rules, scores, tide, fleet, artifacts, crew and marine hazards. Owner accepted Alpha 1 on 2026-12-26. Validation: 257 engine tests, two-, three-, and four-team offscreen menu and graphical regressions; both six-job CI runs passed. v0.3 remains the stable public release.
 
 ## v0.3: Core Gameplay (2026-12-20)
 

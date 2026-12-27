@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 1: Main Menu (development candidate)**
+**Version 0.4 Alpha 1: Main Menu (accepted development milestone)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -53,8 +53,8 @@ continue to bypass it with their original semantics. Launch flags initialize men
 choices when it is shown, and additional diagnostic rule flags remain active.
 
 This alpha focuses on the application flow and presentation. No gameplay or
-balance rules have changed. Version 0.3 remains the published stable baseline
-until this candidate passes desktop acceptance. There is no AI opponent, saved
+balance rules have changed. Version 0.3 remains the published stable release;
+Alpha 1 was accepted by the project owner on 2026-12-26. There is no AI opponent, saved
 match, standalone installer or network play yet. See [Alpha 1 acceptance](docs/acceptance.md#v04-alpha-1-main-menu).
 
 ## Stable core gameplay baseline
@@ -1002,8 +1002,8 @@ and 4-team offscreen graphical smoke tests exercise prior gameplay in classic
 mode plus the new default turn phases, target previews, confirmation,
 immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), hidden deployment, discovery on movement, persistent artifact markers, collection, cargo display, evacuation scoring, treasure deposit targeting, banked points, continued sailing, hidden-site flooding and reset, catastrophe warning and final round, terminal board/scorecard synchronization, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
 environment (Linux headless EGL may need `EGL_PLATFORM=surfaceless`).
-Desktop interaction still needs manual acceptance testing.
+The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression checks remain available.
 
 ## Next milestone
 
-**v0.4 Alpha 1 acceptance.** Verify menu navigation, configuration, deployment, safe return-to-menu and complete gameplay on the v0.3 rules. Later v0.4 updates will add settings, a tutorial, event history and save/load. Broader human balance testing remains ongoing.
+**Proposed v0.4 Alpha 2: Settings and Preferences.** Introduce a settings screen and persistent player preferences. Later v0.4 updates will add a tutorial, event history and save/load. Broader human balance testing remains ongoing.
