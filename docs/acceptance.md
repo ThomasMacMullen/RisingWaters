@@ -1,5 +1,29 @@
 # Rising Waters acceptance checklist
 
+## v0.4 Alpha 3: Interactive Tutorial
+
+**Acceptance candidate:** Project owner desktop walkthrough pending.
+
+- [ ] Run `python main.py --version` and confirm Rising Waters v0.4 Alpha 3.
+- [ ] Launch with no parameters, select Tutorial, and check that lesson 1 begins on the fixed practice island (two teams, seed 6).
+- [ ] Navigate with WASD, arrows, scroll and click; each real action advances the corresponding step. Next Lesson stays disabled before completion.
+- [ ] Complete the crew guide, manual deployment, auto-fill and locking lesson. Try an invalid sea tile and unrelated gameplay commands; they must not advance the step or alter training.
+- [ ] Complete movement, discovery, recovery, boarding and shared-vessel maneuver lessons; use Focus to center the target if needed. Verify hidden treasure only appears after exploration.
+- [ ] Deposit treasure at the station and verify that the Scout remains aboard, then evacuate separately. Verify the actual score and AP changes.
+- [ ] Select the ringed coast target, confirm the collapse, preview marine range and resolve ocean activity. The match advances to the next expedition's Preparation.
+- [ ] Resolve the final ocean phase in the Great Surge lesson; examine the normal final scorecard and close it. Finish Tutorial returns to the main menu.
+- [ ] Retry a partially completed lesson and verify its initial state returns; verify Next Lesson cannot be skipped.
+- [ ] Press Esc during a lesson; cancel and verify exact progress is retained. Confirm leaving, reopen Tutorial and verify lesson 1 starts again.
+- [ ] Verify saved preferences and any existing New Game choices remain unchanged after training. Start a regular four-team game with the desired seed and normal hazard settings.
+- [ ] Review guide legibility and mouse targets at your normal display and at 960 x 540; confirm window resize, camera and display settings still work.
+
+Automated: the engine suite includes eight tutorial tests; `--menu-smoke-test`
+exercises all eight lessons with real view actions, retry and menu lifecycle.
+The original `--smoke-test` remains the independent gameplay regression.
+The tutorial is in-session practice, not persisted progress; advanced gear,
+field notes and role abilities remain covered by the reference guide and
+ordinary practice games.
+
 ## v0.4 Alpha 2: Settings and Preferences
 
 **Milestone accepted:** The project owner reported all desktop acceptance checks passed on 2026-12-28. Both six-job CI runs passed. The unchecked checklist below remains a reusable regression template.

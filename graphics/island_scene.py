@@ -576,7 +576,7 @@ class IslandScene(Entity):
                 lines.append(f"Rescued here: {count}")
                 if self.match.artifacts_enabled:
                     lines.append("P: deposit from adjacent crew")
-                    lines.append("Move here: permanent evacuation")
+                    lines.append("Click to evacuate permanently")
         if self.match is not None:
             creature=self.match.creature_at(coord)
             if creature:
@@ -619,8 +619,8 @@ class IslandScene(Entity):
         self.inspector.text="\n".join(lines[:12])
         self._set_inspector_identity(self._inspected_identity(coord))
 
-    def _start_match(self):
-        self.match=Match(self.deployment,rising_tide=self.rising_tide,ocean_events=self.ocean_events,
+    def _start_match(self, prepared_match=None):
+        self.match=prepared_match if prepared_match is not None else Match(self.deployment,rising_tide=self.rising_tide,ocean_events=self.ocean_events,
                          structured_turns=self.structured_turns, discoveries=self.discoveries, creatures=self.creatures_enabled,
                          shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled,catastrophe=self.catastrophe_enabled,pace=self.pace,crew_balance=self.crew_balance)
         self.actor_id=None
@@ -637,7 +637,7 @@ class IslandScene(Entity):
                  if self.structured_turns else "Select your team's crew or a vessel.")
         if self.match.artifacts_enabled:
             message=f"Starting sites revealed: {len(self.match.artifact_sites)}. Enter to move."
-        self._refresh_match(message)
+        self._refresh_match("Practice checkpoint loaded. Follow the guide." if prepared_match is not None else message)
 
     def _sync_tide(self):
         tide=self.match.tide

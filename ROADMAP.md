@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 2** (Settings and Preferences), accepted 2026-12-28. Next proposed milestone: **v0.4 Alpha 3** (Interactive Tutorial).
+Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 2** (Settings and Preferences), accepted 2026-12-28. Current acceptance candidate: **v0.4 Alpha 3** (Interactive Tutorial).
 
 ## Core gameplay
 
@@ -27,7 +27,8 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 - [x] **Alpha 1 acceptance:** Project owner accepted the build on 2026-12-26; 257 engine tests and both six-job CI runs passed.
 - [x] **Alpha 2:** Persistent settings screen, validated per-user JSON, display mode and window size, camera sensitivity, game defaults and future audio volumes.
 - [x] **Alpha 2 acceptance:** Project owner confirmed all desktop acceptance checks passed on 2026-12-28; 275 engine tests and both six-job CI runs passed.
-- [ ] **Proposed Alpha 3: Interactive Tutorial.** Guided learning through the original game mechanics and a practice expedition.
+- [x] **Alpha 3: Interactive Tutorial.** Eight guided lessons with repeatable rule-engine checkpoints, highlighted targets, retry, safe exit and final scoring.
+- [ ] **Alpha 3 desktop acceptance.** Complete the guided walkthrough and regular-game regressions.
 - [ ] Subsequent updates: Event history, save/load.
 
 ## Proposed subsequent releases
@@ -42,7 +43,7 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
 
-After Alpha 2 acceptance, the interactive tutorial is the next proposed milestone; event history and save/load follow in separate updates.
+After Alpha 3 desktop acceptance, event history and save/load follow in separate updates.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 

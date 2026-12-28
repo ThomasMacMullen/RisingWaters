@@ -23,7 +23,7 @@ DARK = rgb(11, 35, 46)
 
 
 class MainMenu(Entity):
-    def __init__(self, config, launch, quit_game, discard, resume, *, settings, warning=''):
+    def __init__(self, config, launch, quit_game, discard, resume, *, settings, tutorial, warning=''):
         super().__init__(parent=camera.ui, name="main_menu")
         self.config = config
         self.launch = launch
@@ -31,6 +31,7 @@ class MainMenu(Entity):
         self.discard = discard
         self.resume = resume
         self.settings = settings
+        self.tutorial = tutorial
         self.warning = warning
         self.page = None
         self.seed_field = None
@@ -116,10 +117,11 @@ class MainMenu(Entity):
         self._text("RISING", .325, .269, 2.65, CREAM, centered=True)
         self._text("WATERS", .325, .181, 2.65, TEAL, centered=True)
         self._text("Evacuate. Recover. Survive.", .325, .088, .91, MUTED, centered=True)
-        self.new_game_button = self._button("New Game", .325, .003, .50, self.show_setup, primary=True, height=.060)
-        self.settings_button = self._button("Settings", .325, -.074, .50, self.settings, height=.060)
-        self.controls_button = self._button("Controls & Help", .325, -.151, .50, self.show_help, height=.060)
-        self.quit_button = self._button("Quit", .325, -.228, .50, self.quit_game, height=.060)
+        self.new_game_button = self._button("New Game", .325, .016, .50, self.show_setup, primary=True, height=.053)
+        self.tutorial_button = self._button("Tutorial", .325, -.051, .50, self.tutorial, height=.053)
+        self.settings_button = self._button("Settings", .325, -.118, .50, self.settings, height=.053)
+        self.controls_button = self._button("Controls & Help", .325, -.185, .50, self.show_help, height=.053)
+        self.quit_button = self._button("Quit", .325, -.252, .50, self.quit_game, height=.053)
         self._text(f"v{VERSION}  |  Local 2-4 players", .325, -.338, .77, MUTED, centered=True)
         if self.warning:
             self._text(self.warning, 0, -.452, .79, GOLD, centered=True)
@@ -199,13 +201,13 @@ class MainMenu(Entity):
                    -.60, -.284, .84, MUTED)
         self.back_button = self._button("Back", -.435, -.376, .32, self.show_home)
 
-    def show_confirmation(self):
+    def show_confirmation(self, *, tutorial=False):
         self._page("confirm")
         self._rect(0, 0, 1.13, .47, PANEL, .2)
         self._rect(0, .231, 1.13, .006, GOLD)
-        self._text("Return to main menu?", 0, .143, 1.65, CREAM, centered=True)
-        self._text("Unsaved expedition progress will be discarded.", 0, .050, 1.03, MUTED, centered=True)
-        self._text("Continue playing to keep your current expedition.", 0, -.001, .88, MUTED, centered=True)
+        self._text("Leave the tutorial?" if tutorial else "Return to main menu?", 0, .143, 1.65, CREAM, centered=True)
+        self._text("Tutorial progress will be discarded." if tutorial else "Unsaved expedition progress will be discarded.", 0, .050, 1.03, MUTED, centered=True)
+        self._text("Continue to keep your current lesson." if tutorial else "Continue playing to keep your current expedition.", 0, -.001, .88, MUTED, centered=True)
         self.cancel_button = self._button("Continue Playing", -.266, -.129, .47, self.resume, primary=True)
         self.confirm_button = self._button("Return to Menu", .266, -.129, .47, self.discard)
 
