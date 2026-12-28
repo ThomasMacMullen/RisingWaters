@@ -2,6 +2,8 @@
 
 ## v0.4 Alpha 2: Settings and Preferences
 
+**Milestone accepted:** The project owner reported all desktop acceptance checks passed on 2026-12-28. Both six-job CI runs passed. The unchecked checklist below remains a reusable regression template.
+
 Use a separate settings file for repeatable testing, e.g. `python main.py --settings-file alpha2-test-settings.json`. The file should not exist on the first launch.
 
 - [ ] Launch without gameplay parameters; Settings appears on the title menu, including when saved deployment is Auto-fill.

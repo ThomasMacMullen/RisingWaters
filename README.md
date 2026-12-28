@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 2: Settings and Preferences (development candidate)**
+**Version 0.4 Alpha 2: Settings and Preferences (accepted development milestone)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -33,7 +33,7 @@ also applies them to New Game for the current session.
 ![Default expedition preferences](docs/settings_game_preview.png)
 
 Audio stores independent music and sound-effect volumes (0% to 100%) for
-the future audio update. This candidate does not contain audio playback.
+the future audio update. This milestone does not contain audio playback.
 
 ![Audio preferences](docs/settings_audio_preview.png)
 
@@ -57,9 +57,9 @@ launch. Explicit launch options override saved defaults at startup.
 deployment, and `--start` begins play. `--no-calm` overrides a saved calm
 default. A saved Auto-fill preference does not bypass the main menu.
 
-No board rules, balances, turn sequence or scores have changed. The previous
-Alpha 1 is the accepted development milestone until Alpha 2 passes desktop
-acceptance. The published stable release is v0.3. See
+No board rules, balances, turn sequence or scores have changed. The project
+owner confirmed all Alpha 2 desktop acceptance checks passed on 2026-12-28.
+The published stable release remains v0.3. See
 [Alpha 2 acceptance](docs/acceptance.md#v04-alpha-2-settings-and-preferences).
 
 ![A minority expedition servicing a contested vessel](docs/shared_helm_preview.png)
@@ -1057,4 +1057,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**v0.4 Alpha 2 acceptance:** Verify preference persistence, display modes on the real desktop, camera sensitivity, safe display recovery, and full gameplay regression. Later v0.4 updates will add a tutorial, event history and save/load. Broader human balance testing remains ongoing.
+**Proposed v0.4 Alpha 3: Interactive Tutorial.** Introduce guided instruction and a practice expedition using the accepted game mechanics. Later v0.4 updates will add event history and save/load. Broader human balance testing remains ongoing.

@@ -1,6 +1,6 @@
 # Getting started with Rising Waters v0.4 Alpha 2
 
-Version 0.4 Alpha 2 is the Settings and Preferences candidate based on the
+Version 0.4 Alpha 2 is the accepted Settings and Preferences milestone based on the
 accepted Alpha 1 menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
@@ -98,6 +98,6 @@ players share the same computer. Exit or restart discards the current match.
 ## Troubleshooting and regression checks
 
 Use the [Alpha 2 acceptance checklist](acceptance.md#v04-alpha-2-settings-and-preferences)
-to reproduce behaviors. For this candidate the version command prints
+to reproduce behaviors. For this milestone the version command prints
 `Rising Waters v0.4 Alpha 2`. Report anything unexpected, including the seed, number
 of teams, selected profiles, phase, and the steps that produced the problem.
