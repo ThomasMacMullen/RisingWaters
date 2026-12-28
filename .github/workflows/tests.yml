@@ -63,5 +63,5 @@ jobs:
       - name: Run offscreen graphical smoke test
         run: python main.py --players ${{ matrix.players }} --smoke-test
 
-      - name: Run offscreen menu and application lifecycle smoke test
+      - name: Run offscreen menu, settings and application lifecycle smoke test
         run: python main.py --players ${{ matrix.players }} --menu-smoke-test

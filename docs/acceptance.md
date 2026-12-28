@@ -1,5 +1,26 @@
 # Rising Waters acceptance checklist
 
+## v0.4 Alpha 2: Settings and Preferences
+
+**Milestone accepted:** The project owner reported all desktop acceptance checks passed on 2026-12-28. Both six-job CI runs passed. The unchecked checklist below remains a reusable regression template.
+
+Use a separate settings file for repeatable testing, e.g. `python main.py --settings-file alpha2-test-settings.json`. The file should not exist on the first launch.
+
+- [ ] Launch without gameplay parameters; Settings appears on the title menu, including when saved deployment is Auto-fill.
+- [ ] Open Settings. Inspect Display & Camera, Game Defaults and Audio. Verify default windowed 1280 x 720, 100% pan/orbit and zoom, 80% audio volumes, Standard/Tuned/Rescue Fleet, 2 teams, seed 2026, full hazards and Manual.
+- [ ] Change values on all tabs. Cancel or Esc; reopen Settings and verify the original preferences remain unchanged. No file should exist until the first explicit save.
+- [ ] Select a different window size, 150% pan/orbit, 125% zoom, 3 teams, seed -731, Alpha 8 pace, both Original profiles, Calm Practice, Auto-fill and different audio volumes. Save Changes. New Game should use the new defaults and still wait for Begin Setup.
+- [ ] Begin Setup; verify 18 deployed crew, calm hazards, selected pace and profiles. Confirm camera movement and scroll zoom respond at the new rates. Return to the menu and change individual New Game settings; the saved defaults must remain intact.
+- [ ] Quit and relaunch using the same settings file. Verify the selected window size (or fit-to-screen reduction), saved defaults, camera and audio values survived the application restart.
+- [ ] Save Fullscreen, then quit and relaunch. Verify native-resolution borderless fullscreen. Save Windowed and relaunch; verify normal window decorations return. If needed, use `--safe-display` to launch in a safe window without changing the stored preferences.
+- [ ] Try an invalid default seed, switch tabs and select Save Changes; it must return to Game Defaults and reject the input without changing the file.
+- [ ] Restore Defaults then Cancel, and verify persisted values remain. Restore Defaults then Save Changes; all settings should return to factory defaults.
+- [ ] Quit, deliberately put invalid JSON into the separate test file, and relaunch; the title menu must remain usable with safe defaults and a warning. Explicit Save Changes repairs the settings file.
+- [ ] Run with explicit `--players 4 --seed 42 --no-calm` and verify those values override stored defaults. Check `--direct`, `--auto-deploy`, and `--start` retain their Alpha 1 meanings.
+- [ ] Re-run the accepted Alpha 1 navigation and gameplay regression below. Audio values are stored only; no music or sound effects are expected in this version.
+
+Automated: `python -m unittest discover -s tests -v`, and `python main.py --players 2 --menu-smoke-test` (also 3 and 4), plus the existing `--smoke-test` suite. Offscreen smoke tests use isolated temporary preference files and do not touch real user settings. Real monitor/fullscreen behavior remains part of desktop acceptance.
+
 ## v0.4 Alpha 1: Main Menu
 
 **Milestone accepted:** The project owner accepted v0.4 Alpha 1 on 2026-12-26. The automated engine and graphical CI suites passed. The following checklist remains available for repeatable manual regression testing; individual manual results were not separately reported.

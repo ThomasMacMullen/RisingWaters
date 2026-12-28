@@ -1,7 +1,7 @@
-# Getting started with Rising Waters v0.4 Alpha 1
+# Getting started with Rising Waters v0.4 Alpha 2
 
-Version 0.4 Alpha 1 is the accepted main-menu development milestone based on the stable
-v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 Alpha 2 is the accepted Settings and Preferences milestone based on the
+accepted Alpha 1 menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -18,7 +18,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 Alpha 1`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 Alpha 2`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -32,6 +32,30 @@ Python Interpreter, select your existing working interpreter, or the
 leave parameters blank for the main menu, or use `--players 2 --start` for
 immediate play. Use `--direct` to bypass the menu and deploy manually. If a missing Ursina error appears, install requirements with
 the **same** Python interpreter selected by the run configuration.
+
+## Settings and preferences
+
+Open Settings from the title menu. Choose Display & Camera, Game Defaults,
+or Audio. Save Changes writes preferences; Cancel or Esc discards the draft.
+Restore Defaults resets the draft on every tab but does not save until you
+select Save Changes.
+
+The Windowed/Fullscreen choice and window size take effect next launch.
+Fullscreen fills the detected monitor at its native resolution. Windowed
+size may be reduced to fit the screen. Camera speed affects the next
+expedition. Audio values are preparation for a later update, not playback
+in Alpha 2.
+
+Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
+`~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
+and `~/Library/Application Support/RisingWaters/settings.json` on macOS.
+Use `--settings-file my-settings.json` for an alternate preferences file, or
+`--safe-display` to bypass saved display mode/size for a single launch. A
+missing or damaged file loads safe defaults.
+
+Explicit command-line options override saved game defaults. `--no-calm`
+selects full hazards even if Calm Practice is saved. Without an explicit
+bypass option, the menu always opens, including when Auto-fill is saved.
 
 ## Start and play
 
@@ -73,7 +97,7 @@ players share the same computer. Exit or restart discards the current match.
 
 ## Troubleshooting and regression checks
 
-Use the [Alpha 1 acceptance checklist](acceptance.md#v04-alpha-1-main-menu)
+Use the [Alpha 2 acceptance checklist](acceptance.md#v04-alpha-2-settings-and-preferences)
 to reproduce behaviors. For this milestone the version command prints
-`Rising Waters v0.4 Alpha 1`. Report anything unexpected, including the seed, number
+`Rising Waters v0.4 Alpha 2`. Report anything unexpected, including the seed, number
 of teams, selected profiles, phase, and the steps that produced the problem.

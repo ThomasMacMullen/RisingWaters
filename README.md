@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 1: Main Menu (accepted development milestone)**
+**Version 0.4 Alpha 2: Settings and Preferences (accepted development milestone)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -10,6 +10,57 @@ The latest stable release remains **v0.3: Core Gameplay**.
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
+
+## v0.4 Alpha 2: Settings and Preferences
+
+The main menu now includes **Settings** with three tabs. Display & Camera
+provides four window-size presets (960 x 540 through 1920 x 1080), a
+native-resolution borderless fullscreen option, pan/orbit speed and zoom
+speed (50% to 200%). Window size is reduced as needed to fit the detected
+monitor. Display changes take effect on the next application launch; camera
+changes take effect when the next expedition opens.
+
+![Alpha 2 title screen](docs/alpha2_main_menu_preview.png)
+
+![Display and camera settings](docs/settings_display_preview.png)
+
+Game Defaults sets team count, signed island seed (or Random), independent
+pace, crew and fleet profiles, full hazards or calm practice, and manual or
+auto-fill deployment. The defaults initialize New Game on launch; changing
+individual match options does not write Settings. Saving changed game defaults
+also applies them to New Game for the current session.
+
+![Default expedition preferences](docs/settings_game_preview.png)
+
+Audio stores independent music and sound-effect volumes (0% to 100%) for
+the future audio update. This milestone does not contain audio playback.
+
+![Audio preferences](docs/settings_audio_preview.png)
+
+Changes stay in a draft across tabs until **Save Changes**. Cancel or Esc
+discards the draft. **Restore Defaults** resets all three tabs in the draft;
+Save Changes then persists those defaults. Missing, unreadable, invalid or
+unsupported files fall back to factory defaults (valid fields are preserved
+when only some fields are invalid). Saving is atomic, and a failed save
+keeps the previous settings intact.
+
+Settings are stored outside the project:
+- Windows: `%APPDATA%/RisingWaters/settings.json`
+- Linux: `$XDG_CONFIG_HOME/rising-waters/settings.json` or
+  `~/.config/rising-waters/settings.json`
+- macOS: `~/Library/Application Support/RisingWaters/settings.json`
+
+Use `python main.py --settings-file my-settings.json` for a separate profile,
+or `python main.py --safe-display` to ignore saved display settings for one
+launch. Explicit launch options override saved defaults at startup.
+`--direct` still opens manual deployment, `--auto-deploy` opens filled
+deployment, and `--start` begins play. `--no-calm` overrides a saved calm
+default. A saved Auto-fill preference does not bypass the main menu.
+
+No board rules, balances, turn sequence or scores have changed. The project
+owner confirmed all Alpha 2 desktop acceptance checks passed on 2026-12-28.
+The published stable release remains v0.3. See
+[Alpha 2 acceptance](docs/acceptance.md#v04-alpha-2-settings-and-preferences).
 
 ![A minority expedition servicing a contested vessel](docs/shared_helm_preview.png)
 
@@ -1006,4 +1057,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Proposed v0.4 Alpha 2: Settings and Preferences.** Introduce a settings screen and persistent player preferences. Later v0.4 updates will add a tutorial, event history and save/load. Broader human balance testing remains ongoing.
+**Proposed v0.4 Alpha 3: Interactive Tutorial.** Introduce guided instruction and a practice expedition using the accepted game mechanics. Later v0.4 updates will add event history and save/load. Broader human balance testing remains ongoing.

@@ -40,9 +40,11 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, on_menu=None, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, on_menu=None, camera_speed=100, zoom_speed=100, **kwargs):
         super().__init__(**kwargs)
         self.on_menu = on_menu
+        self.camera_speed = camera_speed / 100.0
+        self.zoom_speed = zoom_speed / 100.0
         self.ui_root = Entity(parent=camera.ui)
         self.players = players
         self.rising_tide = rising_tide
@@ -1581,9 +1583,9 @@ class IslandScene(Entity):
         elif key in ('2','3','4','n','r'):
             self._reset_request(key)
         elif key=='scroll up':
-            self.zoom=max(9,self.zoom-2)
+            self.zoom=max(9,self.zoom-2*self.zoom_speed)
         elif key=='scroll down':
-            self.zoom=min(42,self.zoom+2)
+            self.zoom=min(42,self.zoom+2*self.zoom_speed)
         elif key=='home':
             self.reset_camera()
         elif key=='escape':
@@ -1603,13 +1605,13 @@ class IslandScene(Entity):
             self.scorecard.resize()
             return
         dt=min(time.dt,.1)
-        self.yaw+=(held_keys['right arrow']-held_keys['left arrow'])*70*dt
-        self.pitch=max(28,min(85,self.pitch+(held_keys['up arrow']-held_keys['down arrow'])*45*dt))
+        self.yaw+=(held_keys['right arrow']-held_keys['left arrow'])*70*dt*self.camera_speed
+        self.pitch=max(28,min(85,self.pitch+(held_keys['up arrow']-held_keys['down arrow'])*45*dt*self.camera_speed))
         a=radians(self.yaw)
         forward=Vec3(-sin(a),0,cos(a))
         right=Vec3(cos(a),0,sin(a))
         move=(forward*(held_keys['w']-held_keys['s'])+right*(held_keys['d']-held_keys['a']))
-        self.target+=move*dt*self.zoom*.36
+        self.target+=move*dt*self.zoom*.36*self.camera_speed
         self.target.x=max(-19,min(19,self.target.x))
         self.target.z=max(-19,min(19,self.target.z))
         self._apply_camera()

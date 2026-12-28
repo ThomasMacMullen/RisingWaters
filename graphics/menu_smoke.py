@@ -1,6 +1,9 @@
 """Exercise real desktop menu entities and callbacks on an offscreen renderer."""
 from panda3d.core import Filename
-from ursina import scene, window
+from ursina import scene, window, held_keys, time
+from math import isclose
+from unittest.mock import patch
+from game.preferences import Preferences
 from game.balance import ALPHA8, BASELINE, FLEET_BASELINE, STANDARD, TUNED, FLEET_TUNED
 
 
@@ -97,4 +100,112 @@ def run_menu_smoke(app, flow, config, screenshot=None):
     menu.confirm_button.on_click()
     render()
     assert flow.view is None and menu.enabled
-    print("MENU GRAPHICS SMOKE TEST PASSED")
+    run_settings_smoke(app, flow, capture)
+    print("MENU AND SETTINGS GRAPHICS SMOKE TEST PASSED")
+
+
+def run_settings_smoke(app, flow, capture):
+    menu = flow.menu
+    store = flow.store
+    assert not store.path.exists()
+    original_config = menu.config
+    # Cancel and Esc close the draft without persistence or menu configuration changes.
+    menu.settings_button.on_click()
+    assert menu.screen == "settings"
+    settings = flow.settings
+    capture("_settings_display")
+    settings.choices["fullscreen", True].on_click()
+    settings.values["camera_speed"][2].on_click()
+    assert settings.draft.fullscreen and settings.draft.camera_speed == 125
+    settings.cancel_button.on_click()
+    assert menu.screen == "home" and not store.path.exists()
+    assert flow.preferences == Preferences() and menu.config == original_config
+    menu.settings_button.on_click()
+    flow.settings.choices["resolution", "1600x900"].on_click()
+    app.input("escape", is_raw=True)
+    assert menu.screen == "home" and not store.path.exists()
+    assert flow.preferences == Preferences()
+
+    menu.settings_button.on_click()
+    settings = flow.settings
+    settings.choices["fullscreen", True].on_click()
+    settings.choices["resolution", "1600x900"].on_click()
+    settings.values["camera_speed"][2].on_click()
+    settings.values["camera_speed"][2].on_click()
+    settings.values["zoom_speed"][2].on_click()
+    settings.tabs["audio"].on_click()
+    settings.values["music_volume"][1].on_click()
+    settings.values["sfx_volume"][2].on_click()
+    capture("_settings_audio")
+    settings.tabs["game"].on_click()
+    capture("_settings_game")
+    for name, value in (("players", 3), ("pace", "alpha8"), ("crew_balance", "beta1"),
+                        ("fleet_balance", "beta1"), ("calm", True), ("auto_deploy", True)):
+        settings.choices[name,value].on_click()
+    # A malformed seed is not silently lost while switching tabs.
+    menu.seed_field.text = "invalid"
+    settings.tabs["audio"].on_click()
+    settings.save_button.on_click()
+    assert menu.screen == "settings" and settings.tab == "game"
+    assert menu.seed_field.text == "invalid" and settings.warning
+    assert not store.path.exists() and flow.preferences == Preferences()
+    settings.random_button.on_click()
+    assert menu.seed_field.text.isdecimal()
+    menu.seed_field.text="-731"
+    # Failed persistence must not commit the draft, even in memory.
+    with patch.object(store, "save", side_effect=OSError("simulated write failure")):
+        settings.save_button.on_click()
+    assert menu.screen == "settings" and "Could not save" in settings.warning
+    assert not store.path.exists() and flow.preferences == Preferences()
+    settings.save_button.on_click()
+    saved = store.load().preferences
+    assert menu.screen == "home" and saved == flow.preferences == settings.draft
+    assert saved.fullscreen and saved.resolution == "1600x900"
+    assert (saved.camera_speed,saved.zoom_speed,saved.music_volume,saved.sfx_volume) == (150,125,70,90)
+    assert menu.config == saved.game_defaults()
+    # Saved auto-fill changes deployment, not whether the application has a menu.
+    menu.new_game_button.on_click()
+    assert menu.screen == "setup" and menu.seed_field.text == "-731" and flow.view is None
+    menu.start_button.on_click()
+    view = flow.view
+    assert view.deployment.complete and view.match is None
+    assert view.players == 3 and view.board.seed == -731
+    assert view.pace == ALPHA8 and view.crew_balance == BASELINE and view.fleet_balance == FLEET_BASELINE
+    assert not view.rising_tide
+    assert view.camera_speed == 1.5 and view.zoom_speed == 1.25
+    # Numeric changes affect actual camera input, not just stored values.
+    view.reset_camera()
+    initial_zoom = view.zoom
+    view.input("scroll up")
+    assert isclose(view.zoom, initial_zoom - 2.5)
+    initial_yaw = view.yaw
+    old_dt = time.dt
+    try:
+        time.dt = .05
+        held_keys["right arrow"] = 1
+        view.update()
+    finally:
+        time.dt = old_dt
+        held_keys["right arrow"] = 0
+    assert isclose(view.yaw, initial_yaw + 70*.05*1.5)
+    view.input("escape")
+    menu.confirm_button.on_click()
+    assert flow.view is None
+
+    # Reopening Settings reads the committed preferences; Restore Defaults is
+    # still only a draft operation until Save Changes is pressed.
+    menu.settings_button.on_click()
+    settings = flow.settings
+    assert settings.draft == saved
+    settings.tabs["game"].on_click()
+    settings.restore_button.on_click()
+    assert settings.draft == Preferences() and menu.seed_field.text == "2026"
+    settings.cancel_button.on_click()
+    assert flow.preferences == saved and store.load().preferences == saved
+    menu.settings_button.on_click()
+    settings = flow.settings
+    settings.restore_button.on_click()
+    settings.save_button.on_click()
+    assert flow.preferences == Preferences() == store.load().preferences
+    assert menu.config == Preferences().game_defaults()
+    assert menu.screen == "home"

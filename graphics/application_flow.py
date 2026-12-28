@@ -6,17 +6,41 @@ from dataclasses import replace
 
 
 class ApplicationFlow:
-    def __init__(self, config):
+    def __init__(self, config, store, preferences, *, warning=""):
         self.view = None
+        self.store = store
+        self.preferences = preferences
+        self.settings_warning = warning
         self.menu = MainMenu(config, self.start, application.quit,
-                             self.return_to_menu, self.resume)
+                             self.return_to_menu, self.resume,
+                             settings=self.open_settings, warning=warning)
+
+    def open_settings(self):
+        from graphics.settings_screen import SettingsScreen
+        self.settings = SettingsScreen(self.menu, self.preferences, self.save_settings,
+                                       self.settings_warning)
+        self.settings.show()
+
+    def save_settings(self, preferences):
+        # Do not update the running state unless persistence succeeded.
+        self.store.save(preferences)
+        previous = self.preferences
+        self.preferences = preferences
+        self.settings_warning = ""
+        display_changed = (previous.resolution, previous.fullscreen) != (preferences.resolution, preferences.fullscreen)
+        self.menu.warning = ("Settings saved. Display changes apply next launch." if display_changed
+                             else "Settings saved.")
+        if previous.game_defaults() != preferences.game_defaults():
+            self.menu.config = preferences.apply_game_defaults(self.menu.config)
 
     def start(self, config, *, start_match=False):
         if self.view is not None:
             raise RuntimeError("Discard the current expedition before launching another.")
         self.menu.config = config
         self.menu.hide()
-        self.view = IslandScene(**config.scene_kwargs(), on_menu=self.request_menu)
+        self.view = IslandScene(**config.scene_kwargs(), on_menu=self.request_menu,
+                                camera_speed=self.preferences.camera_speed,
+                                zoom_speed=self.preferences.zoom_speed)
         if config.auto_deploy or start_match:
             self.view.input("f")
         if start_match:
