@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 2: Settings and Preferences (accepted development milestone)**
+**Version 0.4 Alpha 3: Interactive Tutorial (accepted development milestone)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -11,7 +11,7 @@ The latest stable release remains **v0.3: Core Gameplay**.
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
 
-## v0.4 Alpha 3: Interactive Tutorial (acceptance candidate)
+## v0.4 Alpha 3: Interactive Tutorial (accepted 2026-12-29)
 
 Choose **Tutorial** on the title screen for eight hands-on lessons:
 
@@ -45,8 +45,7 @@ and the in-game guide or launch a Calm Practice match.
 
 ![Tutorial final scorecard](docs/tutorial_results_preview.png)
 
-No normal expedition rules or balance have changed. Owner desktop
-acceptance is pending. The published stable release remains v0.3.
+No normal expedition rules or balance have changed. The project owner accepted the tutorial on 2026-12-29. All 283 engine tests, the two-, three-, and four-team offscreen regressions, and the original 12 GitHub CI jobs passed. The published stable release remains v0.3.
 See [Alpha 3 acceptance](docs/acceptance.md#v04-alpha-3-interactive-tutorial).
 
 ## v0.4 Alpha 2: Settings and Preferences
@@ -1095,4 +1094,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Proposed v0.4 Alpha 3: Interactive Tutorial.** Introduce guided instruction and a practice expedition using the accepted game mechanics. Later v0.4 updates will add event history and save/load. Broader human balance testing remains ongoing.
+**Proposed v0.4 Alpha 4: Event History.** Introduce a readable, in-game expedition log of movement, discoveries, rescues, erosion, marine activity, and major match events. Save/load is planned for Alpha 5. Broader human balance testing remains ongoing.

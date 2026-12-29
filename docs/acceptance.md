@@ -2,7 +2,7 @@
 
 ## v0.4 Alpha 3: Interactive Tutorial
 
-**Acceptance candidate:** Project owner desktop walkthrough pending.
+**Milestone accepted:** The project owner accepted the tutorial on 2026-12-29. All 283 engine tests, the two-, three-, and four-team offscreen regressions, and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing.
 
 - [ ] Run `python main.py --version` and confirm Rising Waters v0.4 Alpha 3.
 - [ ] Launch with no parameters, select Tutorial, and check that lesson 1 begins on the fixed practice island (two teams, seed 6).

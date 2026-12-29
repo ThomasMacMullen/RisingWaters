@@ -1,12 +1,12 @@
 # Changelog
 
-## v0.4 Alpha 3: Interactive Tutorial (acceptance candidate)
+## v0.4 Alpha 3: Interactive Tutorial (accepted 2026-12-29)
 
 - Add a Tutorial button to the main menu and eight action-validated lessons teaching navigation, deployment, movement, hidden artifacts, shared vessels, rescue, coastal and marine hazards, and the Great Surge.
 - Use repeatable practice checkpoints constructed with the actual rule engine; target highlights, camera focus and Retry support independent practice. The real scorecard concludes the tutorial.
 - Keep training separate from New Game configuration and saved preferences; use the existing confirmed menu exit and resume behavior.
 - Add eight headless checkpoint and progression tests, plus a complete offscreen interactive walkthrough and lifecycle regression.
-- Preserve normal gameplay rules, balances, settings and CLI behavior. Desktop acceptance remains pending; v0.3 remains the stable public release.
+- Preserve normal gameplay rules, balances, settings and CLI behavior. Project owner accepted the tutorial on 2026-12-29. Validation: 283 engine tests (including eight tutorial tests), 2–4-team graphical and menu/settings/tutorial regressions, and both six-job CI runs passed. v0.3 remains the stable public release.
 
 ## v0.4 Alpha 2: Settings and Preferences (accepted 2026-12-28)
 
