@@ -4,7 +4,7 @@
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
-[![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
+[![Engine tests](https://github.com/ThomasMacMullen/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/ThomasMacMullen/RisingWaters/actions/workflows/tests.yml)
 
 [Development roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Acceptance checklist](docs/acceptance.md) | [Windows and PyCharm setup](docs/quickstart.md)
 
