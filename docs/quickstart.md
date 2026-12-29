@@ -1,7 +1,6 @@
-# Getting started with Rising Waters v0.4 Alpha 2
+# Getting started with Rising Waters v0.4 Alpha 3
 
-Version 0.4 Alpha 2 is the accepted Settings and Preferences milestone based on the
-accepted Alpha 1 menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 Alpha 3 adds an interactive tutorial to the accepted Settings and Preferences milestone, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -18,7 +17,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 Alpha 2`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 Alpha 3`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -44,7 +43,7 @@ The Windowed/Fullscreen choice and window size take effect next launch.
 Fullscreen fills the detected monitor at its native resolution. Windowed
 size may be reduced to fit the screen. Camera speed affects the next
 expedition. Audio values are preparation for a later update, not playback
-in Alpha 2.
+in Alpha 3.
 
 Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
 `~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
@@ -56,6 +55,18 @@ missing or damaged file loads safe defaults.
 Explicit command-line options override saved game defaults. `--no-calm`
 selects full hazards even if Calm Practice is saved. Without an explicit
 bypass option, the menu always opens, including when Auto-fill is saved.
+
+## Interactive tutorial
+
+From the main menu choose **Tutorial**. Follow the top-center guide, using
+the actual camera, deployment controls, crew and vessels. Gold outer rings
+indicate specific practice targets; Focus centers the camera on the relevant
+area. Each lesson unlocks Next Lesson when its objectives are complete;
+Retry restores that lesson's initial checkpoint. The final lesson shows
+the regular results screen, then Finish Tutorial returns to the menu.
+Esc closes an open guide or scorecard first; otherwise it requests
+confirmation to leave the tutorial. Training begins at lesson one each
+launch and does not alter New Game choices or stored preferences.
 
 ## Start and play
 

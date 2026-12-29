@@ -8,12 +8,13 @@ from dataclasses import replace
 class ApplicationFlow:
     def __init__(self, config, store, preferences, *, warning=""):
         self.view = None
+        self.in_tutorial = False
         self.store = store
         self.preferences = preferences
         self.settings_warning = warning
         self.menu = MainMenu(config, self.start, application.quit,
                              self.return_to_menu, self.resume,
-                             settings=self.open_settings, warning=warning)
+                             settings=self.open_settings, tutorial=self.start_tutorial, warning=warning)
 
     def open_settings(self):
         from graphics.settings_screen import SettingsScreen
@@ -47,13 +48,24 @@ class ApplicationFlow:
             self.view.input("enter")
         return self.view
 
+    def start_tutorial(self):
+        from graphics.tutorial_view import TutorialView
+        if self.view is not None:
+            raise RuntimeError("Discard the current expedition before training.")
+        self.menu.hide()
+        self.in_tutorial = True
+        self.view = TutorialView(on_menu=self.request_menu, on_finish=self.return_to_menu,
+                                 camera_speed=self.preferences.camera_speed,
+                                 zoom_speed=self.preferences.zoom_speed)
+        return self.view
+
     def request_menu(self):
         if self.view is None or self.menu.enabled:
             return
         # Hide both scene graphs and pause every gameplay input handler.
         self.view.enabled = False
         self.view.ui_root.enabled = False
-        self.menu.show_confirmation()
+        self.menu.show_confirmation(tutorial=self.in_tutorial)
         self.menu.enabled = True
 
     def resume(self):
@@ -68,8 +80,10 @@ class ApplicationFlow:
             return
         # Setup keyboard shortcuts may have changed the team count or seed.
         # Keep those choices for convenience, never retain the old match.
-        self.menu.config = replace(self.menu.config, players=self.view.players,
-                                   seed=self.view.board.seed)
+        if not self.in_tutorial:
+            self.menu.config = replace(self.menu.config, players=self.view.players,
+                                       seed=self.view.board.seed)
+        self.in_tutorial = False
         self.view.dispose()
         self.view = None
         self.menu.show_home()

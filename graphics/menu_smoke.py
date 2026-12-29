@@ -101,7 +101,8 @@ def run_menu_smoke(app, flow, config, screenshot=None):
     render()
     assert flow.view is None and menu.enabled
     run_settings_smoke(app, flow, capture)
-    print("MENU AND SETTINGS GRAPHICS SMOKE TEST PASSED")
+    run_tutorial_smoke(app, flow, capture)
+    print("MENU, SETTINGS AND TUTORIAL GRAPHICS SMOKE TEST PASSED")
 
 
 def run_settings_smoke(app, flow, capture):
@@ -209,3 +210,129 @@ def run_settings_smoke(app, flow, capture):
     assert flow.preferences == Preferences() == store.load().preferences
     assert menu.config == Preferences().game_defaults()
     assert menu.screen == "home"
+
+
+def run_tutorial_smoke(app, flow, capture):
+    from game.tutorial import (SEED, SCOUT, BOAT, START, SITE, BOAT_HEX,
+                               SAIL_HEX, STATION)
+    menu = flow.menu
+    config, preferences = menu.config, flow.preferences
+    menu.tutorial_button.on_click()
+    view = flow.view
+    assert flow.in_tutorial and view.players == 2 and view.board.seed == SEED
+    assert view.step_id == "pan" and not menu.enabled
+    capture("_tutorial_navigation")
+    # Invalid actions and premature Next cannot bypass the tutorial.
+    view.input("f")
+    view.input("4")
+    view.next_button.on_click()
+    assert view.step_id == "pan" and view.players == 2 and not view.deployment.placements
+    # Pause/discard dialog does not allow the hidden tutorial to progress.
+    view.input("escape")
+    assert menu.screen == "confirm" and not view.enabled
+    app.input("enter", is_raw=True)
+    assert view.step_id == "pan"
+    menu.cancel_button.on_click()
+    assert view.enabled and view.ui_root.enabled and not menu.enabled
+
+    def hold(key):
+        old_dt = time.dt
+        try:
+            time.dt = .1
+            held_keys[key] = 1
+            view.update()
+        finally:
+            time.dt = old_dt
+            held_keys[key] = 0
+
+    def key(name, expected):
+        view.input(name)
+        assert view.step_id == expected, (name, expected, view.step_id)
+
+    def click(coord, expected):
+        view.click_tile(coord)
+        assert view.step_id == expected, (coord, expected, view.step_id)
+
+    def next_lesson(index):
+        assert view.session.complete
+        view.next_button.on_click()
+        assert view.session.lesson_index == index
+
+    hold("w")
+    assert view.step_id == "orbit"
+    hold("right arrow")
+    assert view.step_id == "zoom"
+    key("scroll up", "inspect")
+    click(START, None)
+    next_lesson(1)
+    key("i", "roles_close")
+    assert view.role_panel.enabled and not view.guide.enabled
+    key("escape", "deploy_select")
+    # Cannot deploy onto the sea.
+    click(BOAT_HEX, "deploy_select")
+    click(START, "deploy_one")
+    key("space", "deploy_fill")
+    view.retry_button.on_click()
+    assert view.step_id == "roles_open" and not view.deployment.placements
+    key("i", "roles_close")
+    key("i", "deploy_select")
+    click(START, "deploy_one")
+    key("space", "deploy_fill")
+    key("f", "start_match")
+    key("enter", None)
+    assert view.match is not None
+    next_lesson(2)
+    assert SITE not in view.match.artifact_sites
+    click(SITE, "select_scout")
+    click(START, "walk_site")
+    click(SITE, None)
+    assert SITE in view.match.artifact_sites
+    capture("_tutorial_discovery")
+    next_lesson(3)
+    click(SITE, "target_artifact")
+    key("j", "recover")
+    click(SITE, None)
+    assert view.match.artifact_cargo(SCOUT)
+    next_lesson(4)
+    click(SITE, "board")
+    click(BOAT_HEX, "select_helm")
+    key("tab", "sail")
+    assert view.actor_id == BOAT
+    capture("_tutorial_sailing")
+    click(SAIL_HEX, None)
+    next_lesson(5)
+    click(SAIL_HEX, "select_passenger")
+    key("tab", "deposit_mode")
+    key("p", "deposit")
+    click(STATION, "evacuate")
+    assert not view.match.crew[SCOUT].rescued and view.match.artifact_secured(SCOUT)
+    click(STATION, None)
+    assert view.match.crew[SCOUT].rescued
+    capture("_tutorial_rescue")
+    next_lesson(6)
+    click(view.collapse_target, "coast_confirm")
+    key("enter", "marine_preview")
+    assert view.match.last_collapse.stress.submerged
+    key("m", "marine_resolve")
+    capture("_tutorial_hazards")
+    key("enter", None)
+    assert view.match.last_marine is not None
+    next_lesson(7)
+    capture("_tutorial_surge")
+    key("enter", "review")
+    assert view.match.finished and view.scorecard.enabled and not view.guide.enabled
+    capture("_tutorial_scores")
+    key("o", None)
+    assert view.session.finished and view.guide.enabled
+    capture("_tutorial_complete")
+    view.next_button.on_click()
+    assert flow.view is None and menu.enabled and menu.screen == "home"
+    assert menu.config == config and flow.preferences == preferences and not flow.in_tutorial
+    # Independent launch, confirmed exit, and no training settings leakage.
+    menu.tutorial_button.on_click()
+    retry = flow.view
+    assert retry is not view and retry.step_id == "pan"
+    retry.input("escape")
+    menu.confirm_button.on_click()
+    assert flow.view is None and menu.config == config
+    assert flow.store.load().preferences == preferences
