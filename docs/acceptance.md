@@ -2,7 +2,7 @@
 
 ## v0.4 Alpha 5: Save and Load Games
 
-**Acceptance candidate:** Project owner desktop walkthrough pending. Use a separate `--save-dir` for destructive tests.
+**Milestone accepted:** The project owner accepted Alpha 5 on 2026-12-29. All 312 engine tests, 2–4-team graphical gameplay and menu/settings/tutorial/history/save-load regressions, the 960x540 four-team save/load walkthrough and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing. Use a separate `--save-dir` for destructive tests.
 
 - [ ] Run `python main.py --version` and confirm Rising Waters v0.4 Alpha 5.
 - [ ] Begin a normal expedition; F5 before Enter explains saving starts after deployment. Start the match and verify Recovery appears in Load Game.

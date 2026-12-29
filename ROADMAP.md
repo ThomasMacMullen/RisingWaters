@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 4** (Event History), accepted 2026-12-29. Current acceptance candidate: **v0.4 Alpha 5** (Save and Load Games).
+Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 5** (Save and Load Games), accepted 2026-12-29. Next milestone: **v0.4 Beta 1** (Player Experience Testing).
 
 ## Core gameplay
 
@@ -32,7 +32,7 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 - [x] **Alpha 4: Event History.** Read-only engine-owned expedition history, category/round/team filters, final log, and lifecycle tests.
 - [x] **Alpha 4 acceptance:** Project owner accepted the build on 2026-12-29; 297 engine tests, 2–4-team graphical regressions and both six-job CI runs passed.
 - [x] **Alpha 5: Save and Load Games.** Four named slots, recovery autosave, exact versioned match state including history, safe validation and atomic writes.
-- [ ] **Alpha 5 desktop acceptance.** Verify slots, resume, deterministic continuation, recovery and corrupt-file handling.
+- [x] **Alpha 5 acceptance:** Project owner accepted the build on 2026-12-29; 312 engine tests, 2–4-team graphical regressions, the 960x540 save/load walkthrough and both six-job CI runs passed.
 - [ ] **Beta 1: Player Experience Testing.** Integrated usability and regression testing.
 
 ## Proposed subsequent releases
@@ -47,7 +47,7 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
 
-After Alpha 5 acceptance, proceed to v0.4 Beta 1 player experience and integration testing.
+Alpha 5 is accepted; proceed to v0.4 Beta 1 player experience and integration testing.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 

@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 5: Save and Load Games (acceptance candidate)**
+**Version 0.4 Alpha 5: Save and Load Games (accepted 2026-12-29)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -11,7 +11,7 @@ The latest stable release remains **v0.3: Core Gameplay**.
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
 
-## v0.4 Alpha 5: Save and Load Games (acceptance candidate)
+## v0.4 Alpha 5: Save and Load Games (accepted 2026-12-29)
 
 Press **F5** during a normal expedition (including from the final scorecard),
 or press Esc and choose **Save Game**. Select one of four slots, enter a name
@@ -45,8 +45,9 @@ portable test slots. Preferences are independent of saved games. The old
 recovery remains until a different normal match starts or a committed
 action occurs after loading. Save names are labels, not filenames.
 
-No gameplay or balance changes. Owner desktop acceptance is pending;
-the stable public release remains v0.3.
+No gameplay or balance changes. The project owner accepted Alpha 5 on
+2026-12-29. All 312 engine tests, 2–4-team graphical regressions and
+both six-job CI runs passed. The stable public release remains v0.3.
 See [Alpha 5 acceptance](docs/acceptance.md#v04-alpha-5-save-and-load-games).
 
 ## v0.4 Alpha 4: Event History (accepted 2026-12-29)
@@ -1169,4 +1170,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Proposed v0.4 Beta 1: Player Experience Testing.** Integrated usability and regression testing after Alpha 5 acceptance. Broader human balance testing remains ongoing.
+**Proposed v0.4 Beta 1: Player Experience Testing.** Integrated usability and regression testing now that Alpha 5 is accepted. Broader human balance testing remains ongoing.
