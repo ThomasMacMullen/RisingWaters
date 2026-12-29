@@ -1,6 +1,6 @@
-# Getting started with Rising Waters v0.4 Alpha 5
+# Getting started with Rising Waters v0.4 Beta 1
 
-Version 0.4 Alpha 5 adds Save and Load Games to the Expedition Log, the accepted interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 Beta 1 is a feature-freeze acceptance candidate. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -17,7 +17,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 Alpha 5`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 Beta 1`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -43,7 +43,7 @@ The Windowed/Fullscreen choice and window size take effect next launch.
 Fullscreen fills the detected monitor at its native resolution. Windowed
 size may be reduced to fit the screen. Camera speed affects the next
 expedition. Audio values are preparation for a later update, not playback
-in Alpha 5.
+in Beta 1.
 
 Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
 `~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
@@ -99,7 +99,11 @@ history are restored. Camera, selected pieces, overlays and unfinished
 targeting are reset. Recovery automatically updates after successful
 actions and phase changes, not after invalid actions or merely opening
 panels. Starting a new match replaces the recovery slot. Merely loading
-a match does not overwrite the existing recovery.
+a match does not overwrite the existing recovery. If an autosave fails, a
+persistent warning appears on the board and in the pause/save menus and
+results screen; the prior recovery stays intact. Save an independent named
+slot if possible, and check the save folder's permissions. The next committed
+action retries recovery. Alpha 5 saves remain compatible.
 
 Save files are local JSON in the `saves` folder beside the settings file
 (Windows: `%APPDATA%/RisingWaters/saves`). Use `--save-dir my-saves` for an

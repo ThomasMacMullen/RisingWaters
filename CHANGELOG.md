@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4 Beta 1: Player Experience Testing (acceptance candidate)
+
+- Freeze gameplay and retain all accepted v0.4 alpha features and v0.3 balance profiles.
+- Keep failed recovery warnings visible across ordinary actions and on pause, save and final results screens. Retry at the next committed action without writing on inspection.
+- Reuse the validated slot catalog for navigation, but always revalidate on load; refresh unavailable slots, preserve pre-selection name edits, fit long row labels, and visibly disable unavailable actions.
+- Show save/log shortcuts only where supported. Add a real Alpha 5 compatibility fixture, repeated disk-resume full-match regression and graphical recovery-failure checks for the 2–4-team matrix.
+- Leave v0.3 as the stable public release. Owner desktop acceptance pending.
+
 ## v0.4 Alpha 5: Save and Load Games (accepted 2026-12-29)
 
 - Add four named manual slots, a separate automatic recovery slot, explicit overwrite confirmation, and the F5 / pause-menu save and title-menu load workflow.

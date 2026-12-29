@@ -168,6 +168,13 @@ class IslandScene(Entity):
                              color=color.rgb32(237,248,244))
         self.status_text=Text(parent=self.hud_bottom,origin=(0,0),scale=.78,y=.018,
                               color=color.rgb32(255,215,130))
+        # Independent of transient action messages; a failed checkpoint must
+        # remain visible while inspecting or changing phases.
+        self.recovery_banner=Entity(parent=self.hud_bottom,position=(0,.156,-.02),enabled=False)
+        Entity(parent=self.recovery_banner,model='quad',scale=(.83,.038),
+               color=color.rgba32(69,37,28,245),z=.02)
+        self.recovery_text=Text(parent=self.recovery_banner,origin=(0,0),scale=.80,
+                                color=color.rgb32(255,215,130))
         self.surge_banner=Entity(parent=self.hud_bottom,position=(0,.925,0),enabled=False)
         Entity(parent=self.surge_banner,model='quad',scale=(.80,.081),
                color=color.rgba32(64,23,35,245),z=.02)
@@ -176,6 +183,20 @@ class IslandScene(Entity):
         self.surge_detail=Text(parent=self.surge_banner,origin=(0,0),y=-.015,scale=.83,
                                color=color.rgb32(255,245,230))
         self._place_hud()
+
+    def set_recovery_warning(self, message):
+        self.recovery_text.text = message
+        self.recovery_banner.enabled = bool(message)
+        self.scorecard.recovery_warning.text = message
+        self.scorecard.recovery_warning.enabled = bool(message)
+
+    def _navigation_hint(self):
+        hint = "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera"
+        if self.history_available:
+            hint += " | L: log"
+        if self.on_save is not None:
+            hint += " | F5: save"
+        return hint + (" | Esc: menu" if self.on_menu is not None else " | Esc: quit")
 
     def _place_hud(self):
         a = window.aspect_ratio
@@ -295,6 +316,7 @@ class IslandScene(Entity):
             self.rebuild(self.board.seed)
 
     def rebuild(self, seed):
+        self.set_recovery_warning("")
         self._hide_history()
         self.history_panel.browser=None
         self._hide_scorecard()
@@ -364,7 +386,13 @@ class IslandScene(Entity):
         for vessel in self.deployment.vessels:
             self.vessel_visuals[vessel.id]=vessel_piece(self.visuals[vessel.coord], vessel)
         self._sync_artifacts()
-        self.seed_text.text=f"Island seed: {seed}"
+        # The setup field accepts long signed seeds; keep the usual seed
+        # visible without spilling outside the left panel.
+        label = str(seed)
+        self.seed_text.text = "Island seed: " + (label if len(label) <= 20 else label[:17]+"...")
+        self.seed_text.scale = .92
+        if self.seed_text.width * .92 > .334:
+            self.seed_text.scale = .334 / self.seed_text.width
         self.count_text.text=f"{len(self.board.land)} land | {len(self.deployment.vessels)} boats | {len(self.board.stations)} stations"
         self.inspector.text="No tile selected.\nClick a hex to inspect it."
         self._set_inspector_identity(None)
@@ -658,7 +686,7 @@ class IslandScene(Entity):
         self.setup_header.text="MANEUVER / TIDE"
         self.controls.text=("Click: select / move   |   Tab: cycle boat / crew   |   C: clear   |   V: forecast   |   O: scores   |   Enter: end turn\n"
                             "5-9: equipment   |   Green / amber / violet: 1 / 2 / 3 AP   |   R/N/2/3/4 twice: reset\n"
-                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | F5: save | Esc: menu")
+                            + self._navigation_hint())
         self._sync_tide()
         self._sync_ocean()
         self._sync_pieces()
@@ -977,7 +1005,7 @@ class IslandScene(Entity):
         if match.artifacts_enabled and phase is TurnPhase.MANEUVER:
             line2=line2.replace("G: recover","G: supplies").replace("V: weather","V: forecast")+" | J: treasure | P: deposit"
         self.controls.text=(line1+"\n"+line2+"\n"
-                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | F5: save | Esc: menu")
+                            + self._navigation_hint())
 
     def _clear_selection(self):
         self.artifact_mode=False
@@ -1621,7 +1649,9 @@ class IslandScene(Entity):
             a=window.aspect_ratio
             if ((mouse.x < -a/2+.388 and mouse.y > -.318)
                     or (mouse.x > a/2-.338 and mouse.y > .482-self.right_panel.scale_y)
-                    or (abs(mouse.x) < .715 and mouse.y < -.352)):
+                    or (abs(mouse.x) < .715 and mouse.y < -.352)
+                    or (self.recovery_banner.enabled and abs(mouse.x) < .415
+                        and -.345 < mouse.y < -.305)):
                 return
             hovered=mouse.hovered_entity
             coord=getattr(hovered,'tile_coord',None)

@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 5: Save and Load Games (accepted 2026-12-29)**
+**Version 0.4 Beta 1: Player Experience Testing (acceptance candidate)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -10,6 +10,28 @@ The latest stable release remains **v0.3: Core Gameplay**.
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
+
+## v0.4 Beta 1: Player Experience Testing
+
+The five v0.4 alpha milestones are accepted. This feature-freeze build keeps
+the v0.3 gameplay rules and the existing v0.4 menu, preferences, tutorial,
+Expedition Log and save/load system.
+
+- Failed recovery writes now keep a visible warning on the board and
+  scorecard, and in the pause and save screens. The previous recovery file
+  stays intact; the next committed action retries automatically. Named
+  slots remain independent.
+- Save/load navigation reuses the validated catalog while choosing a slot.
+  Actual loads always re-read and validate the file. An unavailable or
+  newly damaged slot refreshes safely, and replacing any occupied slot still
+  requires confirmation. Long labels fit the available screen space.
+- Controls advertise only available shortcuts. Tutorial and setup remain
+  separate from saved expeditions.
+- Existing Alpha 5 saves are compatible with Beta 1; schema 1 is unchanged.
+
+See the [Beta 1 acceptance checklist](docs/acceptance.md#v04-beta-1-player-experience-testing)
+for the desktop checks. No balance changes, new game modes, or public stable
+release are included in this candidate.
 
 ## v0.4 Alpha 5: Save and Load Games (accepted 2026-12-29)
 
@@ -1170,4 +1192,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Proposed v0.4 Beta 1: Player Experience Testing.** Integrated usability and regression testing now that Alpha 5 is accepted. Broader human balance testing remains ongoing.
+**v0.4 Beta 1: Player Experience Testing.** Feature freeze and integrated usability/regression checks. Next: owner desktop acceptance, then RC1 if accepted. Broader human balance testing remains ongoing.
