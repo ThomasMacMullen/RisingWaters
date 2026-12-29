@@ -40,10 +40,12 @@ file and writing still validates the snapshot. The prior recovery is
 preserved on failed writes; the next committed action retries, while
 ordinary inspection does not retry.
 
-## Remaining owner acceptance
+## Acceptance and next milestone
 
-Real humans still need to verify usability, desktop graphics/input,
-fullscreen and complete matches. The automated match policy checks rules and
-persistence, not whether the game is fun or competitively balanced.
-See [the Beta 1 desktop checklist](acceptance.md#v04-beta-1-player-experience-testing).
-Do not publish v0.4 as stable until owner acceptance and RC1 validation.
+The project owner accepted Beta 1 on 2026-12-29. Candidate CI: all 12 jobs
+passed ([branch run](https://github.com/ThomasMacMullen/RisingWaters/actions/runs/52589100371),
+[pull request run](https://github.com/ThomasMacMullen/RisingWaters/actions/runs/52589135502)).
+Individual desktop checklist items were not separately reported. The automated
+match policy checks rules and persistence, not subjective fun or competitive
+balance. The [Beta 1 desktop checklist](acceptance.md#v04-beta-1-player-experience-testing)
+remains reusable. The stable public release remains v0.3; next is RC1 validation.

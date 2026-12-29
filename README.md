@@ -1,10 +1,10 @@
 # Rising Waters
 
-**Version 0.4 Beta 1: Player Experience Testing (acceptance candidate)**
+**Version 0.4 Beta 1: Player Experience Testing (accepted 2026-12-29)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
-[![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
+[![Engine tests](https://github.com/ThomasMacMullen/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/ThomasMacMullen/RisingWaters/actions/workflows/tests.yml)
 
 [Development roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Acceptance checklist](docs/acceptance.md) | [Windows and PyCharm setup](docs/quickstart.md)
 
@@ -30,8 +30,10 @@ Expedition Log and save/load system.
 - Existing Alpha 5 saves are compatible with Beta 1; schema 1 is unchanged.
 
 See the [Beta 1 acceptance checklist](docs/acceptance.md#v04-beta-1-player-experience-testing)
-for the desktop checks. No balance changes, new game modes, or public stable
-release are included in this candidate.
+for reusable desktop regression checks. The project owner accepted Beta 1 on
+2026-12-29. All 314 engine tests, the 2–4-team graphics matrices, the targeted
+960x540 walkthrough and both six-job candidate CI workflows passed. No balance
+changes, new game modes, or public stable release are included.
 
 ## v0.4 Alpha 5: Save and Load Games (accepted 2026-12-29)
 
@@ -1192,4 +1194,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**v0.4 Beta 1: Player Experience Testing.** Feature freeze and integrated usability/regression checks. Next: owner desktop acceptance, then RC1 if accepted. Broader human balance testing remains ongoing.
+**v0.4 RC1: Release Readiness.** Beta 1 is accepted. Final regression, documentation and release-readiness checks precede stable v0.4 publication. Broader human balance testing remains ongoing.

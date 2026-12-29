@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 5** (Save and Load Games), accepted 2026-12-29. Current candidate: **v0.4 Beta 1** (Player Experience Testing).
+Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Beta 1** (Player Experience Testing), accepted 2026-12-29. Next milestone: **v0.4 RC1** (Release Readiness).
 
 ## Core gameplay
 
@@ -33,7 +33,8 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 - [x] **Alpha 4 acceptance:** Project owner accepted the build on 2026-12-29; 297 engine tests, 2–4-team graphical regressions and both six-job CI runs passed.
 - [x] **Alpha 5: Save and Load Games.** Four named slots, recovery autosave, exact versioned match state including history, safe validation and atomic writes.
 - [x] **Alpha 5 acceptance:** Project owner accepted the build on 2026-12-29; 312 engine tests, 2–4-team graphical regressions, the 960x540 save/load walkthrough and both six-job CI runs passed.
-- [ ] **Beta 1: Player Experience Testing.** Feature-freeze candidate: recovery failure visibility, save menu refinement, Alpha 5 compatibility, repeated disk-resume matches and integrated regression testing; owner desktop acceptance pending.
+- [x] **Beta 1: Player Experience Testing.** Feature freeze: recovery failure visibility, save menu refinement, Alpha 5 compatibility, repeated disk-resume matches and integrated regression testing.
+- [x] **Beta 1 acceptance:** Project owner accepted Beta 1 on 2026-12-29; 314 engine tests, 2–4-team graphical regressions, targeted 960x540 walkthrough and both six-job CI workflows passed.
 - [ ] **RC1:** Final release-readiness validation after Beta 1 acceptance.
 
 ## Proposed subsequent releases
@@ -48,7 +49,7 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
 
-Alpha 5 is accepted. Beta 1 is in feature freeze; proceed to RC1 after successful desktop acceptance.
+Beta 1 is accepted. Continue feature freeze and proceed to v0.4 RC1 release readiness.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 

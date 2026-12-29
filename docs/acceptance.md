@@ -2,10 +2,7 @@
 
 ## v0.4 Beta 1: Player Experience Testing
 
-**Candidate status:** Feature freeze. No new gameplay rules or balance changes.
-The owner should test using an extracted copy of the exact candidate, keeping
-the accepted Alpha 5 installation intact. Use a disposable settings file and
-save directory for failure tests.
+**Milestone accepted:** The project owner accepted Beta 1 on 2026-12-29. All 314 engine tests, 2–4-team graphical gameplay and menu/settings/tutorial/history/save-load regressions, targeted 960x540 four-team checks and both six-job candidate CI workflows passed. Individual manual checklist items were not separately reported; the checklist remains available for repeatable regression testing. Feature freeze remains in effect. Use a disposable settings file and save directory for failure tests.
 
 ### Desktop checklist
 

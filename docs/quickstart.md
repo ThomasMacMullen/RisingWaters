@@ -1,6 +1,6 @@
 # Getting started with Rising Waters v0.4 Beta 1
 
-Version 0.4 Beta 1 is a feature-freeze acceptance candidate. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 Beta 1 is the accepted feature-freeze development build. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
