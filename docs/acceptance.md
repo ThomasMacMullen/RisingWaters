@@ -1,5 +1,29 @@
 # Rising Waters acceptance checklist
 
+## v0.4 Beta 1: Player Experience Testing
+
+**Milestone accepted:** The project owner accepted Beta 1 on 2026-12-29. All 314 engine tests, 2–4-team graphical gameplay and menu/settings/tutorial/history/save-load regressions, targeted 960x540 four-team checks and both six-job candidate CI workflows passed. Individual manual checklist items were not separately reported; the checklist remains available for repeatable regression testing. Feature freeze remains in effect. Use a disposable settings file and save directory for failure tests.
+
+### Desktop checklist
+
+- [ ] Run `python main.py --version`: Rising Waters v0.4 Beta 1. Launch normally, open Controls & Help, Settings, Tutorial and New Game.
+- [ ] Complete all eight tutorial lessons; retry one lesson, cancel a pause and confirm exit. No save or log access in tutorial.
+- [ ] Play full-hazard matches with 2, 3 and 4 teams to the Great Surge or other normal finish. Check deployment (manual and auto-fill), roles, movement, vessels, support, hidden artifacts, deposit/rescue, hazards, history and scoring.
+- [ ] During each match, save at multiple phases, leave to title and load, continue, save another slot, exit the application and relaunch. Verify exact AP, round and active team, cargo, scores, hazards and history. Verify final results can be saved and reloaded.
+- [ ] Copy an existing Alpha 5 save into a separate test save folder; load, continue and save under another slot. Confirm Alpha 5's original file is unchanged.
+- [ ] Name a save before selecting a slot, then choose the slot. Check the typed label is preserved. Test a 32-character name and a long integer island seed; labels must not overlap the timestamp or row edges. Empty/unavailable Load Game actions must appear disabled.
+- [ ] With a disposable save, corrupt the JSON after opening the load catalog. Attempt Load Game: the screen should refresh, mark the slot unavailable and refuse to load. Other saves remain available.
+- [ ] To simulate an unwritable save destination safely, launch using `--save-dir beta-test-blocked` where beta-test-blocked is an ordinary disposable file (not a directory). Start a match, inspect, move and pause: the recovery warning remains visible; named save reports the write error without crashing. Exit, remove only this test file, and restart with the same flag to verify successful saving.
+- [ ] When a failed recovery directory becomes writable during play, commit another action; the warning clears after the successful checkpoint. A named save does not silently mark recovery current.
+- [ ] Verify normal 1280x720 and 960x540 windowed display, fullscreen and safe-display on your actual monitor. Confirm settings persistence after exit. Audio controls are still future placeholders.
+- [ ] Review the final scorecard and Expedition Log, return to menu, and begin a new expedition with no leaked state from the previous match.
+
+Automated verification includes the prior engine and graphical suites,
+a genuine schema-1 Alpha 5 save, repeated disk-resume matches for all team
+counts, simulated recovery failure/retry, stale catalog validation and
+long-label rendering. Offscreen checks cannot replace real human play,
+monitor/fullscreen verification or subjective balance testing.
+
 ## v0.4 Alpha 5: Save and Load Games
 
 **Milestone accepted:** The project owner accepted Alpha 5 on 2026-12-29. All 312 engine tests, 2–4-team graphical gameplay and menu/settings/tutorial/history/save-load regressions, the 960x540 four-team save/load walkthrough and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing. Use a separate `--save-dir` for destructive tests.

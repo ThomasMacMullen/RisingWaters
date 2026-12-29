@@ -57,6 +57,9 @@ class Scorecard(Entity):
         self.replay_button.on_click=replay
         self.hint=Text(parent=self,x=-.565,y=-.345,origin=(-.5,0),scale=.68,color=MUTED)
 
+        self.recovery_warning=Text(parent=self,x=0,y=-.449,origin=(0,0),scale=.85,
+                                   color=GOLD,enabled=False)
+
     def resize(self):
         scale=min(1,(window.aspect_ratio-.035)/1.24)
         self.scale=scale

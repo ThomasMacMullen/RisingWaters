@@ -44,6 +44,9 @@ class ApplicationFlow:
         if self.view is not None:
             raise RuntimeError("Discard the current expedition before launching another.")
         self.menu.config = config
+        self.recovery_warning = ""
+        self._recovery_stamp = None
+        self.menu.recovery_warning = ""
         self.menu.hide()
         self.view = IslandScene(**config.scene_kwargs(), on_menu=self.request_menu, on_save=self.request_save,
                                 on_checkpoint=self.checkpoint, camera_speed=self.preferences.camera_speed,
@@ -71,6 +74,8 @@ class ApplicationFlow:
         # Hide both scene graphs and pause every gameplay input handler.
         self.view.enabled = False
         self.view.ui_root.enabled = False
+        self.menu.recovery_warning = (self.recovery_warning if not self.in_tutorial
+                                      and self.view.match is not None else "")
         self.menu.show_confirmation(tutorial=self.in_tutorial,
                                     can_save=not self.in_tutorial and self.view.match is not None)
         self.menu.enabled = True
@@ -94,6 +99,7 @@ class ApplicationFlow:
         self.view.dispose()
         self.view = None
         self._recovery_stamp = None
+        self.recovery_warning = self.menu.recovery_warning = ""
         self.menu.show_home()
         self.menu.enabled = True
 
@@ -137,13 +143,16 @@ class ApplicationFlow:
         stamp = self.checkpoint_stamp(view.match)
         if stamp == self._recovery_stamp:
             return
+        # Remember attempted stamps too: inspection must not repeatedly retry
+        # a broken directory. The next committed action attempts recovery again.
         self._recovery_stamp = stamp
         try:
             self.save_slot(RECOVERY,"Recovery autosave",overwrite=True)
             self.recovery_warning = ""
         except SaveError:
-            self.recovery_warning = "Recovery autosave failed; use Save Game to retry."
-            view.status_text.text = self.recovery_warning
+            self.recovery_warning = "Recovery autosave failed. Save a named slot."
+        self.menu.recovery_warning = self.recovery_warning
+        view.set_recovery_warning(self.recovery_warning)
 
     def load_slot(self, slot):
         if self.view is not None:
@@ -163,6 +172,7 @@ class ApplicationFlow:
         self.view = view
         view.on_checkpoint = self.checkpoint
         self._recovery_stamp = self.checkpoint_stamp(view.match)
+        self.recovery_warning = self.menu.recovery_warning = ""
         self.menu.config = config
         self.menu.hide()
         return view

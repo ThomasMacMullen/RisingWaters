@@ -246,3 +246,50 @@ class SaveGameTests(TestCase):
         self.assertEqual(restored.match.results,m.results)
         self.assertEqual(restored.match.history,m.history)
         self.assertEqual(snapshot(restored.config,restored.deployment,restored.match),snapshot(c,d,m))
+
+
+    def test_accepted_alpha5_fixture_loads_without_migration(self):
+        fixture = Path(__file__).parent / "fixtures" / "alpha5-save.json"
+        raw = json.loads(fixture.read_text())
+        self.assertEqual(raw["payload"]["game_version"], "0.4 Alpha 5")
+        self.store.directory.mkdir()
+        self.store.path("slot1").write_bytes(fixture.read_bytes())
+        restored = self.store.load("slot1")
+        c,d,m = make(GameConfig(seed=42,players=3))
+        for _ in range(24):
+            step(m)
+        self.assertEqual(snapshot(c,d,m), snapshot(restored.config,restored.deployment,restored.match))
+        self.assertEqual(raw["payload"]["expedition"], snapshot(c,d,m))
+        self.store.save("slot2","Continued in Beta 1",restored.config,restored.deployment,restored.match)
+        self.assertEqual(self.store.path("slot1").read_bytes(),fixture.read_bytes())
+
+    def test_full_matches_with_repeated_disk_resume(self):
+        # Reload from a fresh SaveStore at each distinct phase, round boundary
+        # and surge warning, then compare with an uninterrupted seeded match.
+        for seed, players in ((6,2),(42,3),(2026,4)):
+            with self.subTest(seed=seed,players=players):
+                c,d,m = make(GameConfig(seed=seed,players=players))
+                resumed = m
+                seen = set()
+                phases = set()
+                for _ in range(1400):
+                    if resumed.finished:
+                        break
+                    # Round and phase are independent of seeded history.
+                    key = (resumed.round, resumed.phase, resumed.surge.final_round)
+                    if key not in seen:
+                        seen.add(key)
+                        phases.add(resumed.phase)
+                        last = snapshot(c,d,resumed)
+                        self.store.save(RECOVERY,"Recovery autosave",c,d,resumed,overwrite=True)
+                        reopened = SaveStore(self.store.directory).load(RECOVERY)
+                        resumed = reopened.match
+                        self.assertEqual(last,snapshot(reopened.config,reopened.deployment,resumed))
+                    step(m)
+                    step(resumed)
+                self.assertTrue(m.finished and resumed.finished)
+                self.assertEqual(phases, set(TurnPhase)-{TurnPhase.COMPLETE})
+                self.assertEqual(snapshot(c,d,m),snapshot(c,d,resumed))
+                self.store.save(RECOVERY,"Completed expedition",c,d,resumed,overwrite=True)
+                final = SaveStore(self.store.directory).load(RECOVERY)
+                self.assertEqual(final.match.results,m.results)

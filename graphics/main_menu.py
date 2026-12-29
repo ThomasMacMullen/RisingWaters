@@ -41,6 +41,7 @@ class MainMenu(Entity):
         self.selected_slot = None
         self.overwrite_pending = None
         self.warning = warning
+        self.recovery_warning = ""
         self.page = None
         self.seed_field = None
         self.screen = None
@@ -72,6 +73,16 @@ class MainMenu(Entity):
     def _text(self, value, x, y, size=1, shade=CREAM, centered=False):
         return Text(parent=self.page, text=value, x=x, y=y, z=-.04,
                     scale=size, color=shade, origin=(0, 0) if centered else (-.5, 0))
+
+    def _fit_text(self, value, x, y, width, size=1, shade=CREAM):
+        # Text.width measures font glyphs rather than assuming fixed-width
+        # characters. Truncate the display only; names and seeds stay intact.
+        item = self._text(value, x, y, size, shade)
+        if item.width * size > width:
+            while len(value) > 1 and item.width * size > width:
+                value = value[:-1]
+                item.text = value.rstrip() + "..."
+        return item
 
     def _button(self, label, x, y, width, action, *, height=.064, primary=False, size=1.0):
         button = Button(parent=self.page, text=label, position=(x, y, -.025),
@@ -221,8 +232,9 @@ class MainMenu(Entity):
         self._text("Leave the tutorial?" if tutorial else "Expedition paused", 0, .143, 1.65, CREAM, centered=True)
         self._text("Tutorial progress will be discarded." if tutorial else "Return to the menu or continue playing.", 0, .065, 1.03, MUTED, centered=True)
         self._text("Continue to keep your current lesson." if tutorial else
-                   "Recovery autosave is separate from named saves." if can_save else
-                   "Deployment is not saved until the expedition starts.", 0, .009, .88, MUTED, centered=True)
+                   (self.recovery_warning or "Recovery autosave is separate from named saves.") if can_save else
+                   "Deployment is not saved until the expedition starts.", 0, .009, .88,
+                   GOLD if can_save and self.recovery_warning else MUTED, centered=True)
         if can_save:
             self.cancel_button = self._button("Continue Playing", -.295, -.077, .49, self.resume, primary=True, height=.052)
             self.pause_save_button = self._button("Save Game", .295, -.077, .49, lambda: self.show_saves("save"), height=.052)
@@ -231,14 +243,14 @@ class MainMenu(Entity):
             self.cancel_button = self._button("Continue Playing", -.266, -.129, .47, self.resume, primary=True)
             self.confirm_button = self._button("Return to Menu", .266, -.129, .47, self.discard)
 
-    def show_saves(self, mode, *, selected=None, status="", name=None):
+    def show_saves(self, mode, *, selected=None, status="", name=None, infos=None):
         self._page("saves")
         self.save_mode = mode
         self.selected_slot = selected
         self.overwrite_pending = None
         self._frame("Save expedition" if mode == "save" else "Load expedition",
                     "Choose a named slot." if mode == "save" else "Choose a named expedition or recovery autosave.")
-        self.save_infos = {info.slot:info for info in self.save_slots()
+        self.save_infos = {info.slot:info for info in (self.save_slots() if infos is None else infos)
                            if mode == "load" or info.slot != RECOVERY}
         self.slot_buttons = {}
         for i, info in enumerate(self.save_infos.values()):
@@ -252,13 +264,13 @@ class MainMenu(Entity):
             self._rect(.15, y, .95, .073, FIELD if not selected_here else HOVER, .08)
             if info.error:
                 self._text("Unavailable save", -.305, y+.016, .87, GOLD)
-                self._text(info.error[:75], -.305, y-.016, .68, MUTED)
+                self._fit_text(info.error, -.305, y-.016, .91, .68, MUTED)
             elif not info.occupied:
                 self._text("Empty slot", -.305, y, .87, MUTED)
             else:
-                self._text(info.name, -.305, y+.017, .91, CREAM)
+                self._fit_text(info.name, -.305, y+.017, .68, .91, CREAM)
                 details = f"R{info.round} | {info.active_team} | {info.phase} | {info.teams} teams | seed {info.seed}"
-                self._text(details[:98], -.305, y-.014, .68, MUTED)
+                self._fit_text(details, -.305, y-.014, .91, .68, MUTED)
                 # Localized wall-clock interpretation is not required for a
                 # fixed UTC timestamp; show compact recorded UTC date/time.
                 self._text(info.saved_at[:16].replace("T"," ")+" UTC", .515, y+.018, .62, MUTED, centered=True)
@@ -269,7 +281,8 @@ class MainMenu(Entity):
             self.save_name_field = InputField(parent=self.page, default_value=default,
                                               position=(.125,-.142,-.04),scale=(.93,.048),
                                               color=FIELD,text_color=CREAM,character_limit=32)
-            self._text("Recovery is updated automatically after committed actions.", -.60, -.208, .76, MUTED)
+            self._text(self.recovery_warning or "Recovery is updated automatically after committed actions.",
+                       -.60, -.208, .76, GOLD if self.recovery_warning else MUTED)
         else:
             self._text("Save files are local to this computer.", -.60, -.208, .76, MUTED)
         self.save_status = self._text(status, -.60, -.287, .81, GOLD)
@@ -279,9 +292,21 @@ class MainMenu(Entity):
         usable = selected in self.save_infos and (mode == "save" or
                  (self.save_infos[selected].occupied and not self.save_infos[selected].error))
         self.save_action.disabled = not usable
+        if not usable:
+            self.save_action.color = FIELD
+            self.save_action.text_color = MUTED
 
     def select_save_slot(self, slot):
-        self.show_saves(self.save_mode, selected=slot)
+        if slot == self.selected_slot:
+            return
+        # The catalog was validated when opened. Reuse only for navigation;
+        # actual load always reads and validates the file again.
+        name = None
+        if self.save_mode == "save" and self.selected_slot is None:
+            typed = self.save_name_field.text
+            if typed != f"Expedition {self.config.seed}"[:32]:
+                name = typed
+        self.show_saves(self.save_mode, selected=slot, name=name, infos=tuple(self.save_infos.values()))
 
     def commit_save_choice(self):
         slot = self.selected_slot
@@ -304,9 +329,9 @@ class MainMenu(Entity):
             self.save_game(slot,name,overwrite=self.overwrite_pending == pending)
             self.show_saves("save",selected=slot,status="Expedition saved. Back returns to the pause menu.",name=name)
         except SaveError as exc:
-            self.save_status.text = str(exc)
-            self.overwrite_pending = None
-            self.save_action.text = "Save Game" if self.save_mode == "save" else "Load Game"
+            # Refresh changed/corrupted files and reset overwrite consent.
+            name = self.save_name_field.text if self.save_mode == "save" else None
+            self.show_saves(self.save_mode, selected=slot, status=str(exc), name=name)
 
     def back_from_saves(self):
         if self.save_mode == "save":

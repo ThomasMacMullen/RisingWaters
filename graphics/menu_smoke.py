@@ -104,6 +104,7 @@ def run_menu_smoke(app, flow, config, screenshot=None):
     run_tutorial_smoke(app, flow, capture)
     run_history_smoke(app, flow, capture)
     run_save_smoke(app, flow, config, capture)
+    run_beta_smoke(app, flow, config, capture)
     print("MENU, SETTINGS, TUTORIAL, HISTORY AND SAVE/LOAD GRAPHICS SMOKE TEST PASSED")
 
 
@@ -600,3 +601,77 @@ def run_save_smoke(app, flow, config, capture):
     view.input("escape")
     menu.confirm_button.on_click()
     assert flow.view is None
+
+
+def run_beta_smoke(app, flow, config, capture):
+    """Regression coverage for real menu navigation and recovery failures."""
+    from dataclasses import replace
+    from game.savegame import RECOVERY, SaveError, snapshot
+    menu, store = flow.menu, flow.save_store
+    view = flow.start(replace(config, seed=9223372036854775807, calm=True),
+                      start_match=True)
+    match = view.match
+    old = store.path(RECOVERY).read_bytes()
+    with patch.object(store, "save", side_effect=SaveError("simulated unavailable directory")) as failed:
+        view.input("enter")
+        assert failed.call_count == 1
+        assert view.recovery_banner.enabled and flow.recovery_warning
+        view.input("c")
+        assert failed.call_count == 1  # An inspection must not retry a write.
+        assert view.recovery_banner.enabled
+        assert store.path(RECOVERY).read_bytes() == old
+        assert view.seed_text.width * view.seed_text.scale_x <= .335
+        capture("_recovery_warning")
+        view.input("o")
+        assert view.scorecard.enabled and view.scorecard.recovery_warning.enabled
+        capture("_recovery_scorecard")
+        view.input("o")
+        view.input("escape")
+        assert menu.recovery_warning and menu.screen == "confirm"
+        capture("_recovery_pause")
+        menu.pause_save_button.on_click()
+        assert menu.recovery_warning
+        menu.back_button.on_click()
+        menu.cancel_button.on_click()
+    frozen = snapshot(flow.current_config(),view.deployment,match)
+    # Users can still save a named slot when the previous recovery attempt failed.
+    view.input("f5")
+    menu.save_name_field.text = "W"*32
+    with patch.object(menu, "save_slots", wraps=menu.save_slots) as catalog:
+        menu.slot_buttons["slot3"].on_click()
+        assert not catalog.called
+    assert menu.save_name_field.text == "W"*32
+    menu.save_action.on_click()  # slot3 held an invalid save in Alpha 5 smoke
+    assert menu.overwrite_pending
+    menu.save_action.on_click()
+    assert store.info("slot3").name == "W"*32
+    assert snapshot(flow.current_config(),view.deployment,match) == frozen
+    assert store.path(RECOVERY).read_bytes() == old
+    capture("_long_save_name")
+    menu.back_button.on_click()
+    menu.cancel_button.on_click()
+    assert view.recovery_banner.enabled
+    view.input("enter")
+    assert not view.recovery_banner.enabled and not flow.recovery_warning
+    assert store.load(RECOVERY).match.phase == match.phase
+    view.input("escape")
+    menu.confirm_button.on_click()
+    # A cached row is only presentation; an actual load must still validate.
+    menu.load_button.on_click()
+    menu.slot_buttons["slot3"].on_click()
+    capture("_long_load_name")
+    slot = store.path("slot3")
+    original = slot.read_bytes()
+    slot.write_text("{damaged after opening catalog")
+    menu.save_action.on_click()
+    assert flow.view is None and menu.screen == "saves"
+    assert menu.save_action.disabled and menu.save_infos["slot3"].error
+    slot.write_bytes(original)
+    menu.back_button.on_click()
+    menu.load_button.on_click()
+    menu.slot_buttons["slot3"].on_click()
+    menu.save_action.on_click()
+    assert snapshot(flow.current_config(),flow.view.deployment,flow.view.match) == frozen
+    flow.view.input("escape")
+    menu.confirm_button.on_click()
+    assert flow.view is None and menu.screen == "home"
