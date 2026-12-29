@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 3** (Interactive Tutorial), accepted 2026-12-29. Next proposed milestone: **v0.4 Alpha 4** (Event History).
+Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Alpha 3** (Interactive Tutorial), accepted 2026-12-29. Current acceptance candidate: **v0.4 Alpha 4** (Event History).
 
 ## Core gameplay
 
@@ -29,7 +29,8 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 - [x] **Alpha 2 acceptance:** Project owner confirmed all desktop acceptance checks passed on 2026-12-28; 275 engine tests and both six-job CI runs passed.
 - [x] **Alpha 3: Interactive Tutorial.** Eight guided lessons with repeatable rule-engine checkpoints, highlighted targets, retry, safe exit and final scoring.
 - [x] **Alpha 3 acceptance:** Project owner accepted the tutorial on 2026-12-29; 283 engine tests and both six-job CI runs passed.
-- [ ] **Alpha 4: Event History.** Readable in-game expedition event log.
+- [x] **Alpha 4: Event History.** Read-only engine-owned expedition history, category/round/team filters, final log, and lifecycle tests.
+- [ ] **Alpha 4 desktop acceptance.** Test log navigation, event accuracy, and reset isolation.
 - [ ] **Alpha 5: Save and Load Games.** Persist and restore match state.
 - [ ] **Beta 1: Player Experience Testing.** Integrated usability and regression testing.
 
@@ -45,7 +46,7 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
 
-Following Alpha 3 acceptance, Event History is the next proposed milestone; save/load follows in a separate update.
+After Alpha 4 acceptance, save/load follows in a separate update.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 

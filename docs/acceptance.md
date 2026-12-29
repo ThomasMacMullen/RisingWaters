@@ -1,5 +1,27 @@
 # Rising Waters acceptance checklist
 
+## v0.4 Alpha 4: Event History
+
+**Acceptance candidate:** Project owner desktop walkthrough pending.
+
+- [ ] Run `python main.py --version` and confirm Rising Waters v0.4 Alpha 4.
+- [ ] Start a normal full-hazard expedition. Press L after deployment to verify opening and phase events. Before deployment, L explains when history becomes available.
+- [ ] Move a crew member, board/sail a boat and discover or collect treasure. Press L to confirm entries show the correct round, team, phase, actor/action, AP cost and destinations.
+- [ ] Try invalid movement or an unavailable action; confirm those attempts do not create successful-action entries.
+- [ ] Open the log during a Maneuver; use its category buttons, round Newer/Older, round reset and team cycle. Confirm counts, World events, pagination and the no-matches state.
+- [ ] Use the page buttons, Page Up/Page Down and mouse wheel. Close with L, Esc or Back to game; AP, phase, selected actor and camera must remain unchanged. Enter and reset commands must not affect play while the log is open.
+- [ ] Recover equipment, use a specialty, deposit treasure and rescue a crew member if possible. Verify the actual outcomes; private Scout survey results and hidden sites must not be exposed.
+- [ ] Resolve coastal stress, marine activity, and the end of a round. Confirm flooding, stranding, weather and drift entries are correctly attributed to the completed round.
+- [ ] Play to the Great Surge (or a normal completed match), then press L from the final scorecard. Check that the catastrophe warnings and final scores remain accessible. Close the log and reopen O.
+- [ ] Confirm a restart or new expedition begins with a clean log, and cancelling a menu confirmation preserves the same match history.
+- [ ] Open the accepted Tutorial and complete a lesson; normal log access must not interrupt guided checkpoints. Change Settings and verify no game preferences are modified by the log.
+- [ ] Verify legibility and controls at your usual window size and at 960 x 540.
+
+Automated: fourteen history-specific tests in the headless engine suite; both
+`--smoke-test` and `--menu-smoke-test` exercise the log, including terminal
+scorecard access, filters, pagination, isolation, modal input and the tutorial.
+History is session-only; saving and loading games is a later milestone.
+
 ## v0.4 Alpha 3: Interactive Tutorial
 
 **Milestone accepted:** The project owner accepted the tutorial on 2026-12-29. All 283 engine tests, the two-, three-, and four-team offscreen regressions, and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing.

@@ -15,6 +15,7 @@ from game.ocean import EventKind
 from game.equipment import EquipmentKind, EQUIPMENT_KEYS, EQUIPMENT_HINTS
 from graphics.ocean_visuals import event_mark
 from graphics.scorecard import Scorecard
+from graphics.history_panel import HistoryPanel
 from graphics.tactical_panel import TacticalPanel
 from graphics.role_panel import RolePanel
 from graphics.crew_identity import CrewIdentityOverlay
@@ -40,6 +41,8 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
+    history_available = True
+
     def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, on_menu=None, camera_speed=100, zoom_speed=100, **kwargs):
         super().__init__(**kwargs)
         self.on_menu = on_menu
@@ -72,6 +75,7 @@ class IslandScene(Entity):
         self.scorecard=Scorecard(self._hide_scorecard,self._replay,parent=self.ui_root)
         self.tactical_panel=TacticalPanel(self._hide_tactics,self._choose_tactic,parent=self.ui_root)
         self.role_panel=RolePanel(self._hide_roles,parent=self.ui_root)
+        self.history_panel=HistoryPanel(self._hide_history,parent=self.ui_root)
         self.crew_identity=CrewIdentityOverlay(parent=self.ui_root)
         self.rebuild(seed)
         self.reset_camera()
@@ -205,6 +209,22 @@ class IslandScene(Entity):
             Entity(parent=entity,model='sphere',color=color.rgb32(255,223,112),
                    position=(.23,.69,.12),scale=.13)
 
+    def _hide_history(self):
+        self.history_panel.enabled=False
+        self.hud_left.enabled=self.hud_right.enabled=self.hud_bottom.enabled=True
+
+    def _show_history(self):
+        if not self.history_available:
+            return
+        if self.match is None:
+            self.status_text.text="Expedition log is available after deployment."
+            return
+        self.pending_reset=None
+        self.scorecard.enabled=False
+        self.crew_identity.enabled=False
+        self.hud_left.enabled=self.hud_right.enabled=self.hud_bottom.enabled=False
+        self.history_panel.show(self.match)
+
     def _hide_scorecard(self):
         self.scorecard.enabled=False
         self.hud_left.enabled=self.hud_right.enabled=self.hud_bottom.enabled=True
@@ -263,12 +283,16 @@ class IslandScene(Entity):
         self.crew_identity.enabled=False
         self.hud_left.enabled=self.hud_right.enabled=self.hud_bottom.enabled=False
         self.scorecard.show(self.match)
+        if self.history_available:
+            self.scorecard.hint.text += "  |  L: log"
 
     def _replay(self):
         if self.match is not None and self.match.finished:
             self.rebuild(self.board.seed)
 
     def rebuild(self, seed):
+        self._hide_history()
+        self.history_panel.browser=None
         self._hide_scorecard()
         self._hide_tactics()
         self._hide_roles()
@@ -438,7 +462,8 @@ class IslandScene(Entity):
             self.inspector_header.color=color.rgb32(*( (130,205,207) if crew is None else crew.team.rgb))
 
     def _refresh_crew_identity(self):
-        modal=self.role_panel.enabled or self.tactical_panel.enabled or self.scorecard.enabled
+        modal=(self.role_panel.enabled or self.tactical_panel.enabled or self.scorecard.enabled
+               or self.history_panel.enabled)
         self.crew_identity.enabled=not modal
         if modal:
             return
@@ -629,7 +654,7 @@ class IslandScene(Entity):
         self.setup_header.text="MANEUVER / TIDE"
         self.controls.text=("Click: select / move   |   Tab: cycle boat / crew   |   C: clear   |   V: forecast   |   O: scores   |   Enter: end turn\n"
                             "5-9: equipment   |   Green / amber / violet: 1 / 2 / 3 AP   |   R/N/2/3/4 twice: reset\n"
-                            "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: menu")
+                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | Esc: menu")
         self._sync_tide()
         self._sync_ocean()
         self._sync_pieces()
@@ -938,7 +963,7 @@ class IslandScene(Entity):
         if match.artifacts_enabled and phase is TurnPhase.MANEUVER:
             line2=line2.replace("G: recover","G: supplies").replace("V: weather","V: forecast")+" | J: treasure | P: deposit"
         self.controls.text=(line1+"\n"+line2+"\n"
-                            "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: menu")
+                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | Esc: menu")
 
     def _clear_selection(self):
         self.artifact_mode=False
@@ -1168,7 +1193,8 @@ class IslandScene(Entity):
             self._show_scorecard()
 
     def click_tile(self, coord):
-        if self.scorecard.enabled or self.tactical_panel.enabled or self.role_panel.enabled:
+        if (self.scorecard.enabled or self.tactical_panel.enabled or self.role_panel.enabled
+                or self.history_panel.enabled):
             return
         self.pending_reset=None
         if self.match is None:
@@ -1543,12 +1569,20 @@ class IslandScene(Entity):
         # presses sometime during the match. Ignore key-release/hold events.
         if self.pending_reset is not None and key in (
                 "i","space","backspace","f","enter","tab","c","v","o","g","h",
-                "m","b","t","k","j","p","left mouse down","scroll up","scroll down",
+                "m","b","t","k","j","p","l","left mouse down","scroll up","scroll down",
                 "home","w","a","s","d","left arrow","right arrow","up arrow",
                 "down arrow","escape",*EQUIPMENT_KEYS):
             self.pending_reset=None
             if self.match is not None:
                 self._refresh_match("Restart cancelled.")
+        if self.history_panel.enabled:
+            if key in ('l','escape'):
+                self._hide_history()
+            elif key in ('page up','scroll up'):
+                self.history_panel.step_page(-1)
+            elif key in ('page down','scroll down'):
+                self.history_panel.step_page(1)
+            return
         if self.role_panel.enabled:
             if key in ('i','escape'):
                 self._hide_roles()
@@ -1562,6 +1596,8 @@ class IslandScene(Entity):
         if self.scorecard.enabled:
             if key in ('o','escape'):
                 self._hide_scorecard()
+            elif key=='l':
+                self._show_history()
             return
         if key=='left mouse down':
             a=window.aspect_ratio
@@ -1575,6 +1611,8 @@ class IslandScene(Entity):
                 self.click_tile(coord)
         elif key=='i':
             self._show_roles()
+        elif key=='l':
+            self._show_history()
         elif key in ('space','backspace','f','enter','tab','c','v','o','g','h','m','b','t','k','j','p',*EQUIPMENT_KEYS):
             if self.match is None:
                 self._setup_action(key)
@@ -1595,6 +1633,9 @@ class IslandScene(Entity):
                 application.quit()
 
     def update(self):
+        if self.history_panel.enabled:
+            self.history_panel.resize()
+            return
         if self.role_panel.enabled:
             self.role_panel.resize()
             return

@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 3: Interactive Tutorial (accepted development milestone)**
+**Version 0.4 Alpha 4: Event History (acceptance candidate)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -10,6 +10,42 @@ The latest stable release remains **v0.3: Core Gameplay**.
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
+
+## v0.4 Alpha 4: Event History (acceptance candidate)
+
+Press **L** after deployment, including from the live or final scorecard, to
+open the Expedition Log. The log is a read-only match history. It records
+successful actions and automatic consequences with sequence numbers, round,
+phase, team and category:
+
+- Turns and phase changes
+- Crew and vessel movement, boarding, transfers and dispatch
+- Revealed treasure, excavation, deposits and lost floating artifacts
+- Rescues, stranding and crew losses
+- Coastal collapse, tide, ocean conditions, drift and marine activity
+- Supplies, equipment, hull repairs, public specialty actions and field notes
+- Great Surge warnings, final-round resolution and final results
+
+![Expedition Log](docs/history_log_preview.png)
+
+The viewer opens on the newest events. Filter by category, round or team
+(including World events), use Newer/Older or Page Up/Page Down/scroll to
+browse, or click the round label to clear that filter. Close with L, Esc
+or Back to game. Opening the log does not change turns, AP, selection,
+camera or scores. Failed actions and private survey results, defensive
+arming choices and unrevealed treasure locations are not logged.
+
+The log belongs to the active normal expedition, and remains available
+after the match ends. A new expedition or confirmed restart clears the old
+log. It is not persisted across exits, and tutorial checkpoints are not
+presented as a continuous normal expedition log. Save/load is planned for
+Alpha 5.
+
+![Filtered event history](docs/history_filter_preview.png)
+
+No rules or balance settings have changed. Owner desktop acceptance is
+pending. The stable public release remains v0.3.
+See [Alpha 4 acceptance](docs/acceptance.md#v04-alpha-4-event-history).
 
 ## v0.4 Alpha 3: Interactive Tutorial (accepted 2026-12-29)
 
@@ -1094,4 +1130,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Proposed v0.4 Alpha 4: Event History.** Introduce a readable, in-game expedition log of movement, discoveries, rescues, erosion, marine activity, and major match events. Save/load is planned for Alpha 5. Broader human balance testing remains ongoing.
+**Proposed v0.4 Alpha 5: Save and Load Games.** Persist and restore complete match state, including the expedition log, after Alpha 4 acceptance. Broader human balance testing remains ongoing.

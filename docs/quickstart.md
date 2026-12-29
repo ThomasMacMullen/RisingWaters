@@ -1,6 +1,6 @@
-# Getting started with Rising Waters v0.4 Alpha 3
+# Getting started with Rising Waters v0.4 Alpha 4
 
-Version 0.4 Alpha 3 adds an interactive tutorial to the accepted Settings and Preferences milestone, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 Alpha 4 adds the Expedition Log to the accepted interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -17,7 +17,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 Alpha 3`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 Alpha 4`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -43,7 +43,7 @@ The Windowed/Fullscreen choice and window size take effect next launch.
 Fullscreen fills the detected monitor at its native resolution. Windowed
 size may be reduced to fit the screen. Camera speed affects the next
 expedition. Audio values are preparation for a later update, not playback
-in Alpha 3.
+in Alpha 4.
 
 Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
 `~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
@@ -68,6 +68,22 @@ Esc closes an open guide or scorecard first; otherwise it requests
 confirmation to leave the tutorial. Training begins at lesson one each
 launch and does not alter New Game choices or stored preferences.
 
+## Expedition Log
+
+After deployment, press **L** in a regular game or while viewing the scorecard.
+The newest six matching public events appear first. Click a category button
+to filter; the round Newer/Older controls step through rounds (from All
+rounds, Older selects the latest recorded round). Click the round label to
+return to All rounds. Click the team button to cycle participating teams,
+World events and all teams. Browse pages with the bottom Newer/Older
+buttons, Page Up/Page Down or the mouse wheel. L, Esc or Back to game closes
+the log and resumes the same board state. O reopens scores.
+
+The complete log is available after the match, but is session-only. A new
+expedition clears the previous entries. It records public actions and results,
+not private survey answers, held defenses or unrevealed treasure. Guided
+tutorial lessons still use their own independent checkpoints.
+
 ## Start and play
 
 - Choose New Game, then your number of teams, island seed (or Random),
@@ -86,7 +102,7 @@ launch and does not alter New Game choices or stored preferences.
   the turn. Tide and drift resolve at the round boundary.
 - J recovers discovered artifacts; P deposits carried cargo at an adjacent
   rescue station without retiring the carrier. Entering the station instead
-  evacuates the crew permanently. O opens the scorecard.
+  evacuates the crew permanently. O opens the scorecard; L opens the Expedition Log.
 - I opens the crew guide; K targets a crew specialty, G targets supply
   recovery, H repairs a staffed vessel, B targets voluntary water entry.
   Equipment uses 5 through 9. V shows forecast, M shows next creature range

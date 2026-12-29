@@ -17,7 +17,8 @@ from game.marine import Marine, MarineOutcome, CreatureKind, MAX_HULL_STRAIN, RE
 from game.tactics import (TacticKind, PREPARATION_TACTICS, DEFENSIVE_TACTICS, HAND_LIMIT, DefenseOutcome)
 from game.specializations import TARGET_ABILITIES, ABILITY_COST
 from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEPOSIT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY
-from game.catastrophe import GreatSurge, SurgeOutcome
+from game.catastrophe import GreatSurge, SurgeOutcome, SurgeStage
+from game.history import EventHistory, EventCategory as EC
 from game.balance import ALPHA8, Pace, BASELINE, CrewBalance
 from game.scoring import TeamScore, Standing, MatchResults, score_team, rank_scores, final_results
 
@@ -159,9 +160,63 @@ class Match:
                              enabled=bool(creatures and structured_turns and rising_tide))
         self.last_marine: MarineOutcome | None = None
         self._latest_flood: Hex | None = None
+        self._history = EventHistory()
+        self._history_completed = False
+        self._record(EC.TURN, f"Expedition began: {len(self.teams)} teams, {len(self._crew)} crew, "
+                     f"{len(self._vessels)} vessels.", team=None)
+        self._record(EC.TURN, f"{self.active_team.name}: {self._phase.value} begins ({self.points} AP).")
         # Deployment itself is secret. Once the match starts, all placed crew
         # simultaneously explore their starting locations.
         self._discover_artifacts()
+
+    @property
+    def history(self):
+        """Read-only, chronological record of public events."""
+        return self._history.entries
+
+    @staticmethod
+    def _hex_text(coord):
+        return f"({coord.q}, {coord.r})"
+
+    def _actor_name(self, actor_id):
+        state = self._crew.get(actor_id)
+        return f"{state.crew.team.name} {state.crew.display_role}" if state else str(actor_id)
+
+    def _record(self, category, message, *, actor_id=None, coord=None, team=..., phase=None):
+        if team is ...:
+            team = self.active_team
+        return self._history.record(self.round, self._phase if phase is None else phase,
+                                    category, team.name if team is not None else None,
+                                    message, actor_id=actor_id, coord=coord)
+
+    def _record_final(self):
+        if not self.finished or self._history_completed:
+            return
+        self._history_completed = True
+        winners = ", ".join(t.name for t in self.results.winners)
+        scores = " | ".join(f"{t.name}: {self.score(t).total} pts" for t in self.teams)
+        self._record(EC.TURN, f"Expedition complete. Winner(s): {winners}. {scores}.",
+                     team=None, phase=TurnPhase.COMPLETE)
+
+    def _record_surge_change(self, previous, *, phase=None):
+        stage = self.surge_stage
+        if stage == previous or stage in (SurgeStage.STABLE, SurgeStage.DISABLED, SurgeStage.STRUCK):
+            return
+        if stage is SurgeStage.WARNING:
+            message = f"Great Surge warning! Round {self.surge.final_round} will be the final round."
+        elif stage is SurgeStage.FINAL_ROUND:
+            message = f"Final round {self.round}: evacuate before the Great Surge."
+        else:
+            message = f"Island stability: {stage.value} ({self.flooded_percent}% flooded)."
+        self._record(EC.SURGE, message, team=None, phase=phase)
+
+    def _flood_artifacts(self, coords):
+        self._artifacts.flood(coords, self.round)
+        for h in sorted(coords):
+            site = self.artifact_sites.get(h)
+            if site is not None and site.floating:
+                self._record(EC.TREASURE, f"{site.artifact.kind.label} afloat at {self._hex_text(h)} "
+                             f"through round {site.expires}.", coord=h, team=None)
 
     @property
     def crew(self):
@@ -220,6 +275,8 @@ class Match:
                 if self._tactics[team][kind]>0 and self.defense_armed(kind,team):
                     self._tactics[team][kind]-=1
                     self.last_defense=DefenseOutcome(team,kind,target)
+                    self._record(EC.SUPPORT, f"{team.name}: {kind.value} protected {self._actor_name(target)}.",
+                                 actor_id=target, team=team)
                     return True
         return False
 
@@ -275,6 +332,7 @@ class Match:
             detail="Wreckage cleared"
         self._tactics[self.active_team][kind]-=1
         self._tactic_played=True
+        self._record(EC.SUPPORT, f"{kind.value}: {detail}.", coord=target)
         return f"{kind.value}: {detail}."
 
     @property
@@ -311,6 +369,7 @@ class Match:
         if not self.structured_turns:
             self.end_turn()
             return self.phase
+        previous = self.phase
         if self.phase is TurnPhase.PREPARATION:
             self._phase=TurnPhase.MANEUVER
         elif self.phase is TurnPhase.MANEUVER:
@@ -322,6 +381,9 @@ class Match:
             self._phase=TurnPhase.OCEAN_ACTIVITY
         elif self.phase is TurnPhase.OCEAN_ACTIVITY:
             self.end_turn()
+            return self.phase
+        detail = " (no eligible coast)" if previous is TurnPhase.COASTAL_COLLAPSE else ""
+        self._record(EC.TURN, f"{self.active_team.name}: {self.phase.value} begins{detail}.")
         return self.phase
 
     def collapse(self, coord: Hex) -> CoastalOutcome:
@@ -330,11 +392,15 @@ class Match:
             raise ManeuverError("Coastal stress is only possible in the collapse phase.")
         if coord not in self.collapse_targets:
             raise ManeuverError("Choose a highlighted exposed coastal hex.")
+        previous = self.surge_stage
         stress=self.tide.stress_coast(coord)
+        self._record(EC.HAZARD, f"Coastal hex {self._hex_text(coord)}: " +
+                     ("submerged." if stress.submerged else f"integrity {stress.before} to {stress.after}."),
+                     coord=coord)
         stranded=[]
         if stress.submerged:
             self._latest_flood=coord
-            self._artifacts.flood((coord,),self.round)
+            self._flood_artifacts((coord,))
             state=self.crew_at(coord)
             if state is not None:
                 cid=state.crew.id
@@ -343,10 +409,14 @@ class Match:
                 # normal flooding. The imminent round's tide does not drain it.
                 self._coastal_grace.add(cid)
                 stranded.append(cid)
+                self._record(EC.RESCUE, f"{self._actor_name(cid)} stranded by coastal collapse.",
+                             actor_id=cid, coord=coord, team=state.crew.team)
         self.last_discoveries=self._reveal_discoveries((coord,)) if stress.submerged else ()
         self.last_collapse=CoastalOutcome(self.active_team,stress,tuple(stranded))
         self.surge.observe(self.tide.flooded,self.round)
+        self._record_surge_change(previous)
         self._phase=TurnPhase.OCEAN_ACTIVITY
+        self._record(EC.TURN, f"{self.active_team.name}: Ocean activity begins.")
         return self.last_collapse
 
     def _strand(self, cid: str, state: CrewState) -> None:
@@ -415,6 +485,8 @@ class Match:
             outcome = DiscoveryOutcome(coord, card, self.round, detail)
             self._discoveries[coord] = outcome
             outcomes.append(outcome)
+            self._record(EC.SUPPORT, f"Discovery at {self._hex_text(coord)}: {detail}.",
+                         coord=coord, team=None)
         return tuple(outcomes)
 
     def _water_entry_blocked(self, coord):
@@ -528,6 +600,9 @@ class Match:
             self._crew[patient.crew.id]=replace(patient,flotation=reserve)
             detail=f"{patient.crew.role}: flotation increased to {reserve}."
         self._points-=ABILITY_COST
+        # The public action is visible, but its private result is never logged.
+        self._record(EC.SUPPORT, f"{self._actor_name(actor_id)}: {detail} (1 AP)",
+                     actor_id=actor_id, coord=coord)
         return detail+" (1 AP)"
 
     def repair_cost(self, vessel_id):
@@ -562,7 +637,9 @@ class Match:
         self._points -= cost
         if cost==0:
             self._free_repair_used=True
-        return f"{actor_id} repaired: hull strain {vessel.hull_strain-1}/2 ({cost} AP)."
+        message = f"{actor_id} repaired: hull strain {vessel.hull_strain-1}/2 ({cost} AP)."
+        self._record(EC.SUPPORT, message, actor_id=actor_id, coord=vessel.coord)
+        return message
 
     def _push_from_creature(self, actor_id, origin, threat):
         if actor_id in self._anchors:
@@ -635,6 +712,11 @@ class Match:
                 pushed,why=self._push_from_creature(target,loc,plan.destination)
                 effect="push" if pushed else "protected" if why=="anchored" else "blocked"
                 detail=f"{target}: {why}"
+        self._record(EC.HAZARD, f"{kind.value}: {detail}" if not detail.startswith(kind.value)
+                     else detail, team=None, actor_id=target, coord=plan.destination)
+        if effect == "lost":
+            self._record(EC.RESCUE, f"{self._actor_name(target)} lost to {kind.value}.",
+                         actor_id=target, coord=loc, team=self._crew[target].crew.team)
         self._discover_artifacts()
         return MarineOutcome(kind,plan.creature.id,self.round,plan.path,target,effect,detail)
 
@@ -691,9 +773,11 @@ class Match:
             detail = kind.value
         del self._pickups[coord]
         self._points -= RECOVERY_COST
+        self._record(EC.SUPPORT, f"{self._actor_name(actor_id)} recovered {detail} (1 AP).",
+                     actor_id=actor_id, coord=coord)
         return f"Recovered {detail} (1 AP)."
 
-    def _discover_artifacts(self):
+    def _discover_artifacts(self, *, team=None):
         """Reveal treasure from actual unresolved crew positions, not inspection."""
         if not self.artifacts_enabled:
             return
@@ -705,7 +789,12 @@ class Match:
             explored.add(h)
             if self.specializations_enabled and state.crew.role=="Researcher":
                 explored.update(h.neighbors())
+        known = set(self.artifact_sites)
         self._artifacts.reveal(explored)
+        for h in sorted(set(self.artifact_sites)-known):
+            site = self.artifact_sites[h]
+            self._record(EC.TREASURE, f"Discovered {site.artifact.kind.label} at {self._hex_text(h)}.",
+                         coord=h, team=team)
 
     @property
     def artifact_sites(self):
@@ -775,6 +864,8 @@ class Match:
             raise ManeuverError(error)
         item=self._artifacts.collect(actor_id,coord)
         self._points-=ARTIFACT_COST
+        self._record(EC.TREASURE, f"{self._actor_name(actor_id)} recovered {item.kind.label} (1 AP).",
+                     actor_id=actor_id, coord=coord)
         return f"Recovered {item.kind.label} (1 AP). Deposit at a station (P) or evacuate to score."
 
     def _deposit_stations(self, actor_id):
@@ -810,6 +901,8 @@ class Match:
         value=self.artifact_value(actor_id)
         items=self._artifacts.deposit(actor_id)
         self._points-=DEPOSIT_COST
+        self._record(EC.TREASURE, f"{self._actor_name(actor_id)} deposited {len(items)} artifact(s): "
+                     f"+{value} pts; remains in play (1 AP).", actor_id=actor_id, coord=station)
         return f"Deposited {len(items)} artifact(s): +{value} pts. Crew stays in play (1 AP)."
 
     def rescued_count(self, team: Team | None = None) -> int:
@@ -990,6 +1083,8 @@ class Match:
             detail = "storm surcharge waived; hull protection"
         self._inventory[self.active_team][kind] -= 1
         self._points -= EQUIPMENT_COST
+        self._record(EC.SUPPORT, f"{self._actor_name(actor_id)} used {kind.value}: {detail} (1 AP).",
+                     actor_id=actor_id, coord=self.location(actor_id))
         return f"{kind.value}: {detail}. (1 AP)"
 
     def actors_at(self, coord: Hex) -> tuple[str, ...]:
@@ -1095,6 +1190,9 @@ class Match:
             raise ManeuverError("That destination is not legal for the selected actor.")
         if action.cost > self.points:
             raise ManeuverError("Not enough action points.")
+        team = self.active_team
+        origin = self.location(actor_id)
+        score_before = self.score(team).total if action.kind is ActionKind.EVACUATE else 0
         if action.kind in (ActionKind.SAIL, ActionKind.DISPATCH):
             vessel = self._vessels[actor_id]
             facing = Hex(2*destination.q-vessel.coord.q, 2*destination.r-vessel.coord.r)
@@ -1121,18 +1219,34 @@ class Match:
                 self._crew[actor_id] = CrewState(state.crew, land=destination)
                 self._fins.discard(actor_id)
                 self._coastal_grace.discard(actor_id)
-        self._discover_artifacts()
+        name = self._actor_name(actor_id)
+        if action.kind is ActionKind.EVACUATE:
+            gained = self.score(team).total-score_before
+            self._record(EC.RESCUE, f"{name} rescued at {self._hex_text(destination)}: "
+                         f"+{gained} pts ({action.cost} AP).", actor_id=actor_id,
+                         coord=destination, team=team)
+        else:
+            boarded = (f" {self._crew[actor_id].vessel_id}" if action.kind in
+                       (ActionKind.BOARD, ActionKind.TRANSFER) else "")
+            self._record(EC.MOVEMENT, f"{name}: {action.kind.value}{boarded}, "
+                         f"{self._hex_text(origin)} to {self._hex_text(destination)} ({action.cost} AP).",
+                         actor_id=actor_id, coord=destination, team=team)
+        self._discover_artifacts(team=team)
         self._points -= action.cost
         if action.discount:
             self._route_target=None
         if self.finished:
             self._points = 0
+            self._record_final()
         return action
 
     def _resolve_tide(self) -> TideOutcome:
         # Existing swimmers use flotation; newly stranded crew have two full
         # future tide phases to recover. Safe, lost and aboard crew are unaffected.
         report = self.tide.advance()
+        if self.tide.enabled and (report.increased or report.eroded or report.submerged):
+            self._record(EC.HAZARD, f"Tide level {report.level}: {len(report.eroded)} eroded, "
+                         f"{len(report.submerged)} submerged.", team=None)
         lost, stranded = [], []
         flooded = set(report.submerged)
         for cid, state in list(self._crew.items()):
@@ -1143,14 +1257,20 @@ class Match:
                 if remaining == 0:
                     self._crew[cid] = CrewState(state.crew, lost_at=state.water)
                     lost.append(cid)
+                    self._record(EC.RESCUE, f"{self._actor_name(cid)} lost when flotation ran out.",
+                                 actor_id=cid, coord=state.water, team=state.crew.team)
                 else:
                     self._crew[cid] = replace(state, flotation=remaining)
+                    self._record(EC.HAZARD, f"{self._actor_name(cid)}: flotation reduced to {remaining}.",
+                                 actor_id=cid, coord=state.water, team=state.crew.team)
             elif state.land in flooded:
                 self._strand(cid,state)
                 stranded.append(cid)
+                self._record(EC.RESCUE, f"{self._actor_name(cid)} stranded by rising tide.",
+                             actor_id=cid, coord=state.land, team=state.crew.team)
         self._coastal_grace.clear()
         self._latest_flood=sorted(report.submerged)[-1] if report.submerged else None
-        self._artifacts.flood(report.submerged,self.round)
+        self._flood_artifacts(report.submerged)
         self.last_discoveries = self._reveal_discoveries(report.submerged)
         return TideOutcome(report, tuple(stranded), tuple(lost))
 
@@ -1167,6 +1287,12 @@ class Match:
             else:
                 state=self._crew[move.actor_id]
                 self._crew[move.actor_id]=replace(state,water=move.destination)
+        self._record(EC.HAZARD, f"{result.event.kind.value}: {len(result.moves)} drifted, "
+                     f"{len(result.blocked)} blocked, {len(result.anchored)} held.", team=None)
+        for move in result.moves:
+            self._record(EC.HAZARD, f"{self._actor_name(move.actor_id)} drifted from "
+                         f"{self._hex_text(move.origin)} to {self._hex_text(move.destination)}.",
+                         actor_id=move.actor_id, coord=move.destination, team=None)
         self._discover_artifacts()
         return result
 
@@ -1189,6 +1315,14 @@ class Match:
         self._anchors.clear()
         self.marine.clear_after_surge()
         self.surge.outcome=SurgeOutcome(self.round,tuple(lost),vessels,report.submerged)
+        self._record(EC.SURGE, f"The Great Surge struck: {len(lost)} crew lost, "
+                     f"{len(vessels)} vessels destroyed. Secured treasure and rescued crew are safe.",
+                     team=None)
+        for cid in lost:
+            state = self._crew[cid]
+            self._record(EC.RESCUE, f"{self._actor_name(cid)} lost in the Great Surge.",
+                         actor_id=cid, coord=state.lost_at, team=state.crew.team)
+        self._record_final()
         self.ocean.advance()
         self._round+=1
         self._phase=TurnPhase.COMPLETE
@@ -1201,6 +1335,7 @@ class Match:
             return None
         if self.structured_turns and self.phase is not TurnPhase.OCEAN_ACTIVITY:
             raise ManeuverError("Complete the current turn phase first.")
+        ending_team = self.active_team
         self.last_tide = None
         self.last_ocean = None
         self.last_collapse = None
@@ -1216,8 +1351,10 @@ class Match:
         self._free_repair_used=False
         self._tactic_played=False
         self._turn_budget=self.pace.action_points
+        self._record(EC.TURN, f"{ending_team.name}: turn complete.", team=ending_team)
         if self.finished:
             self._points = 0
+            self._record_final()
             return None
         # At most one additional wrap is needed after resolving the tide:
         # if any crew survives, their team occurs in the remaining cycle.
@@ -1227,8 +1364,10 @@ class Match:
                 if self.surge.due(self.round):
                     self._resolve_surge()
                     return None
+                previous = self.surge_stage
                 self.last_tide = self._resolve_tide()
                 self.surge.observe(self.tide.flooded,self.round)
+                self._record_surge_change(previous)
                 if not self.finished and self.ocean.enabled:
                     self.last_ocean = self._resolve_ocean()
                 self._anchors.clear()
@@ -1236,14 +1375,27 @@ class Match:
                     if expiry <= self.round:
                         del self._wreckage[coord]
                 self.last_expired_artifacts=self._artifacts.expire(self.round)
+                for artifact in self.last_expired_artifacts:
+                    self._record(EC.TREASURE, f"{artifact.kind.label} sank before recovery.", team=None)
+                if self.finished:
+                    self._record_final()
                 self.ocean.advance()
+                previous = self.surge_stage
                 self._round += 1
                 if self.finished:
                     self._points = 0
                     return None
+                opening_phase = TurnPhase.PREPARATION if self.structured_turns else TurnPhase.MANEUVER
+                self._record(EC.TURN, f"Round {self.round} begins.", team=None, phase=opening_phase)
+                self._record_surge_change(previous, phase=opening_phase)
+                if self.ocean.enabled:
+                    event = self.ocean.current
+                    self._record(EC.HAZARD, f"{event.kind.value} begins. {event.detail}",
+                                 team=None, phase=opening_phase)
             if any(c.crew.team == self.teams[self._team_index] and not c.resolved
                    for c in self._crew.values()):
                 self._points = self.pace.action_points
                 self._phase=TurnPhase.PREPARATION if self.structured_turns else TurnPhase.MANEUVER
+                self._record(EC.TURN, f"{self.active_team.name}: {self.phase.value} begins ({self.points} AP).")
                 return self.active_team
         raise RuntimeError("Active crew exist but no playable team was found.")
