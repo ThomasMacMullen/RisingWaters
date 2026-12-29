@@ -1,11 +1,11 @@
 # Changelog
 
-## v0.4 Alpha 4: Event History (acceptance candidate)
+## v0.4 Alpha 4: Event History (accepted 2026-12-29)
 
 - Add an engine-owned, append-only public expedition log with deterministic sequence numbers, rounds, phases, teams and event categories.
 - Record successful maneuvers, public treasure discoveries and scoring, support actions, coastal/tidal erosion, weather/drift, creature activity, crew rescues/losses, catastrophe stages and final results. Invalid operations and private information do not produce public entries.
 - Add the L-key Expedition Log with category, round and team filters, pagination, empty states and access from live/final scorecards. A new expedition clears the old log; no disk persistence or tutorial checkpoint history in the normal match viewer.
-- Add fourteen headless history tests and extend the menu/tutorial and terminal graphical regressions. Preserve normal gameplay rules, balance, controls, settings and tutorial objectives. Desktop acceptance pending; v0.3 remains the stable public release.
+- Add fourteen headless history tests and extend the menu/tutorial and terminal graphical regressions. Preserve normal gameplay rules, balance, controls, settings and tutorial objectives. Project owner accepted Alpha 4 on 2026-12-29. Validation: 297 engine tests (including fourteen new history tests), 2–4-team graphical smoke tests and both six-job CI runs passed. v0.3 remains the stable public release.
 
 ## v0.4 Alpha 3: Interactive Tutorial (accepted 2026-12-29)
 

@@ -2,7 +2,7 @@
 
 ## v0.4 Alpha 4: Event History
 
-**Acceptance candidate:** Project owner desktop walkthrough pending.
+**Milestone accepted:** The project owner accepted Alpha 4 on 2026-12-29. All 297 engine tests, the two-, three-, and four-team offscreen gameplay and menu/settings/tutorial/history regressions, and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing.
 
 - [ ] Run `python main.py --version` and confirm Rising Waters v0.4 Alpha 4.
 - [ ] Start a normal full-hazard expedition. Press L after deployment to verify opening and phase events. Before deployment, L explains when history becomes available.
