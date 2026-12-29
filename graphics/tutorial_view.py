@@ -14,6 +14,7 @@ def rgb(*values):
 
 class TutorialView(IslandScene):
     """An isolated, retryable set of guided checkpoints, not a saved match."""
+    history_available = False
     def __init__(self, *, on_menu, on_finish, camera_speed=100, zoom_speed=100):
         super().__init__(SEED, players=2, rising_tide=False, ocean_events=False,
                          creatures=False, on_menu=on_menu,

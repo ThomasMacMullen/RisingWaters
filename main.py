@@ -1254,7 +1254,18 @@ def main():
                 app.taskMgr.step();app.graphicsEngine.renderFrame()
             preview=args.screenshot.with_name(args.screenshot.stem+"_surge_results"+args.screenshot.suffix)
             app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
-        view.input('o')
+        # Completed matches retain the read-only event log, including final scores.
+        view.input('l')
+        assert view.history_panel.enabled and not view.scorecard.enabled
+        assert view.history_panel.browser.visible[0].phase is TurnPhase.COMPLETE
+        assert "Expedition complete" in view.history_panel.browser.visible[0].message
+        if args.screenshot:
+            for _ in range(3):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_history_final"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.input('escape')
+        assert not view.history_panel.enabled
         assert view.surge_banner.enabled and view.surge_head.text=="THE GREAT SURGE"
         assert all(not root.enabled for root in view.vessel_visuals.values())
         assert all(not root.enabled for root in view.crew_visuals.values())

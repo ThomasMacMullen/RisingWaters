@@ -102,7 +102,8 @@ def run_menu_smoke(app, flow, config, screenshot=None):
     assert flow.view is None and menu.enabled
     run_settings_smoke(app, flow, capture)
     run_tutorial_smoke(app, flow, capture)
-    print("MENU, SETTINGS AND TUTORIAL GRAPHICS SMOKE TEST PASSED")
+    run_history_smoke(app, flow, capture)
+    print("MENU, SETTINGS, TUTORIAL AND HISTORY GRAPHICS SMOKE TEST PASSED")
 
 
 def run_settings_smoke(app, flow, capture):
@@ -321,6 +322,8 @@ def run_tutorial_smoke(app, flow, capture):
     capture("_tutorial_surge")
     key("enter", "review")
     assert view.match.finished and view.scorecard.enabled and not view.guide.enabled
+    view.input("l")
+    assert view.scorecard.enabled and not view.history_panel.enabled
     capture("_tutorial_scores")
     key("o", None)
     assert view.session.finished and view.guide.enabled
@@ -336,3 +339,91 @@ def run_tutorial_smoke(app, flow, capture):
     menu.confirm_button.on_click()
     assert flow.view is None and menu.config == config
     assert flow.store.load().preferences == preferences
+
+
+def run_history_smoke(app, flow, capture):
+    from dataclasses import replace
+    from game.history import EventCategory as EC
+    from game.tutorial import (build_checkpoint, SEED, START, SITE, SCOUT,
+                               BOAT_HEX, SAIL_HEX, STATION)
+    menu = flow.menu
+    config = replace(menu.config, seed=SEED, players=2, auto_deploy=False, calm=True,
+                     pace="standard", crew_balance="tuned", fleet_balance="tuned")
+    # A regular match (not TutorialView) with curated legal manual deployment.
+    view = flow.start(config)
+    view.input("l")
+    assert not view.history_panel.enabled and view.match is None
+    for placement in build_checkpoint(2).deployment.placements:
+        view.click_tile(placement.coord)
+        view.input("space")
+    view.input("enter")
+    view.input("enter")
+    m = view.match
+    assert m is not None and SITE not in m.artifact_sites
+    view.click_tile(START)
+    view.click_tile(SITE)
+    view.input("j")
+    view.click_tile(SITE)
+    assert len(m.artifact_cargo(SCOUT)) == 1
+    # Rejected operations, modal navigation and filters cannot alter game rules.
+    state = (m.history, m.round, m.phase, m.points, view.actor_id, view.selected)
+    view.input("l")
+    p = view.history_panel
+    assert p.enabled and not view.hud_left.enabled and not view.hud_right.enabled
+    assert p.browser.visible[0].message.startswith("Coral Scout 1 recovered")
+    assert p.browser.page_count > 1
+    capture("_history_all")
+    view.input("enter")
+    view.input("r")
+    view.click_tile(BOAT_HEX)
+    assert state == (m.history, m.round, m.phase, m.points, view.actor_id, view.selected)
+    view.input("page down")
+    assert p.browser.page == 1
+    view.input("page up")
+    assert p.browser.page == 0
+    p.category_buttons[EC.TREASURE].on_click()
+    assert all(e.category is EC.TREASURE for e in p.browser.visible)
+    p.older_round.on_click()
+    assert p.browser.round_number == 1
+    p.round_button.on_click()
+    assert p.browser.round_number is None
+    p.team_button.on_click()
+    assert p.browser.team == "Coral" and all(e.team == "Coral" for e in p.browser.visible)
+    capture("_history_filtered")
+    p.category_buttons[EC.SURGE].on_click()
+    assert p.empty.enabled and not p.browser.visible
+    capture("_history_empty")
+    view.input("escape")
+    assert not p.enabled and view.hud_left.enabled and view.hud_right.enabled and not menu.enabled
+    assert state == (m.history, m.round, m.phase, m.points, view.actor_id, view.selected)
+    view.click_tile(BOAT_HEX)
+    view.input("tab")
+    view.click_tile(SAIL_HEX)
+    view.input("tab")
+    view.input("p")
+    view.click_tile(STATION)
+    assert m.artifact_secured(SCOUT) and not m.crew[SCOUT].rescued
+    # The normal scorecard can open the log without advancing or resetting play.
+    view.input("o")
+    assert view.scorecard.enabled
+    view.input("l")
+    assert view.history_panel.enabled and not view.scorecard.enabled
+    assert view.history_panel.browser.visible[0].message.startswith("Coral Scout 1 deposited")
+    view.history_panel.close_button.on_click()
+    assert not view.history_panel.enabled
+    view.input("escape")
+    assert menu.enabled and menu.screen == "confirm"
+    menu.confirm_button.on_click()
+    assert flow.view is None
+    # A fresh normal game has a fresh log and the original match remains untouched.
+    flow.start(config, start_match=True)
+    other = flow.view
+    other.input("l")
+    assert other.history_panel.enabled
+    assert other.match.history[0].sequence == 1
+    assert len(other.match.history) < len(m.history)
+    assert not any(e.category is EC.MOVEMENT for e in other.match.history)
+    other.input("l")
+    other.input("escape")
+    menu.confirm_button.on_click()
+    assert flow.view is None
