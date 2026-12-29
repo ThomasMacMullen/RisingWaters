@@ -1,5 +1,24 @@
 # Rising Waters acceptance checklist
 
+## v0.4 Alpha 5: Save and Load Games
+
+**Milestone accepted:** The project owner accepted Alpha 5 on 2026-12-29. All 312 engine tests, 2–4-team graphical gameplay and menu/settings/tutorial/history/save-load regressions, the 960x540 four-team save/load walkthrough and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing. Use a separate `--save-dir` for destructive tests.
+
+- [ ] Run `python main.py --version` and confirm Rising Waters v0.4 Alpha 5.
+- [ ] Begin a normal expedition; F5 before Enter explains saving starts after deployment. Start the match and verify Recovery appears in Load Game.
+- [ ] Move and collect treasure, then F5. Choose Slot 1, name the save, and save. Use Back and Continue Playing; ensure AP, phase and actor state are unchanged.
+- [ ] Save a distinct state to Slot 2. Attempt to replace Slot 1; cancel before the second press, then confirm a deliberate overwrite. Ensure the other slot remains untouched.
+- [ ] Return to main menu and load Slot 1. Check original seed, teams, round, phase, AP, crew, vessels, treasure, scorecard and L history. Continue playing and compare with prior outcomes.
+- [ ] Verify phase-specific controls after loading during Preparation, Maneuver, Coastal Collapse and Ocean Activity; repeat with 3 and 4 teams and custom gameplay settings.
+- [ ] Save during Great Surge warning or final round and reload; verify deadline and final results. Completed matches can be saved and reloaded to the final scorecard.
+- [ ] Return to menu and load Recovery. Check that it represents the last committed action, including private defense choice if applicable. Begin a different normal match; verify Recovery updates but named saves remain unchanged.
+- [ ] Close and restart the application; verify named slots still appear and load. Verify that tutorial and settings do not change any slot.
+- [ ] On a disposable save, truncate or alter the JSON; it must be marked unavailable. Do not edit real saves. Confirm other slots remain loadable.
+- [ ] Verify controls at 960x540 and normal resolution, including F5 from the final scorecard. Camera and transient selections intentionally reset on load.
+
+Automated: schema coverage, exact continuation and terminal state, private survey/defense, slot independence, confirmed overwrite, atomic write failure, checksum/format/semantic validation and graphical save/load workflow.
+
+
 ## v0.4 Alpha 4: Event History
 
 **Milestone accepted:** The project owner accepted Alpha 4 on 2026-12-29. All 297 engine tests, the two-, three-, and four-team offscreen gameplay and menu/settings/tutorial/history regressions, and both six-job CI runs passed. Individual manual checklist items were not separately reported; the following checklist remains available for repeatable manual regression testing.
@@ -20,7 +39,7 @@
 Automated: fourteen history-specific tests in the headless engine suite; both
 `--smoke-test` and `--menu-smoke-test` exercise the log, including terminal
 scorecard access, filters, pagination, isolation, modal input and the tutorial.
-History is session-only; saving and loading games is a later milestone.
+At Alpha 4, history was session-only. Alpha 5 adds save/load persistence.
 
 ## v0.4 Alpha 3: Interactive Tutorial
 

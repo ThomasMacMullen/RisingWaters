@@ -43,9 +43,11 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
 class IslandScene(Entity):
     history_available = True
 
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, on_menu=None, camera_speed=100, zoom_speed=100, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, on_menu=None, on_save=None, on_checkpoint=None, camera_speed=100, zoom_speed=100, **kwargs):
         super().__init__(**kwargs)
         self.on_menu = on_menu
+        self.on_save = on_save
+        self.on_checkpoint = on_checkpoint
         self.camera_speed = camera_speed / 100.0
         self.zoom_speed = zoom_speed / 100.0
         self.ui_root = Entity(parent=camera.ui)
@@ -285,6 +287,8 @@ class IslandScene(Entity):
         self.scorecard.show(self.match)
         if self.history_available:
             self.scorecard.hint.text += "  |  L: log"
+        if self.on_save is not None:
+            self.scorecard.hint.text += "  |  F5: save"
 
     def _replay(self):
         if self.match is not None and self.match.finished:
@@ -654,7 +658,7 @@ class IslandScene(Entity):
         self.setup_header.text="MANEUVER / TIDE"
         self.controls.text=("Click: select / move   |   Tab: cycle boat / crew   |   C: clear   |   V: forecast   |   O: scores   |   Enter: end turn\n"
                             "5-9: equipment   |   Green / amber / violet: 1 / 2 / 3 AP   |   R/N/2/3/4 twice: reset\n"
-                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | Esc: menu")
+                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | F5: save | Esc: menu")
         self._sync_tide()
         self._sync_ocean()
         self._sync_pieces()
@@ -663,6 +667,16 @@ class IslandScene(Entity):
         if self.match.artifacts_enabled:
             message=f"Starting sites revealed: {len(self.match.artifact_sites)}. Enter to move."
         self._refresh_match("Practice checkpoint loaded. Follow the guide." if prepared_match is not None else message)
+
+    def restore_expedition(self, restored):
+        """Rebuild the visible state from a fully validated detached snapshot."""
+        self.board = restored.deployment.board
+        self.deployment = restored.deployment
+        for placement in self.deployment.placements:
+            self._show_placement(placement)
+        self._start_match(restored.match)
+        self.reset_camera()
+        self.status_text.text="Expedition loaded. Select a crew member or vessel."
 
     def _sync_tide(self):
         tide=self.match.tide
@@ -963,7 +977,7 @@ class IslandScene(Entity):
         if match.artifacts_enabled and phase is TurnPhase.MANEUVER:
             line2=line2.replace("G: recover","G: supplies").replace("V: weather","V: forecast")+" | J: treasure | P: deposit"
         self.controls.text=(line1+"\n"+line2+"\n"
-                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | Esc: menu")
+                            "WASD: pan | Arrows: orbit | Scroll: zoom | Home: camera | L: log | F5: save | Esc: menu")
 
     def _clear_selection(self):
         self.artifact_mode=False
@@ -1191,6 +1205,8 @@ class IslandScene(Entity):
         if match.finished and not self.results_shown:
             self.results_shown=True
             self._show_scorecard()
+        if self.on_checkpoint is not None:
+            self.on_checkpoint(self)
 
     def click_tile(self, coord):
         if (self.scorecard.enabled or self.tactical_panel.enabled or self.role_panel.enabled
@@ -1569,7 +1585,7 @@ class IslandScene(Entity):
         # presses sometime during the match. Ignore key-release/hold events.
         if self.pending_reset is not None and key in (
                 "i","space","backspace","f","enter","tab","c","v","o","g","h",
-                "m","b","t","k","j","p","l","left mouse down","scroll up","scroll down",
+                "m","b","t","k","j","p","l","f5","left mouse down","scroll up","scroll down",
                 "home","w","a","s","d","left arrow","right arrow","up arrow",
                 "down arrow","escape",*EQUIPMENT_KEYS):
             self.pending_reset=None
@@ -1598,6 +1614,8 @@ class IslandScene(Entity):
                 self._hide_scorecard()
             elif key=='l':
                 self._show_history()
+            elif key=='f5' and self.on_save is not None:
+                self.on_save()
             return
         if key=='left mouse down':
             a=window.aspect_ratio
@@ -1613,6 +1631,11 @@ class IslandScene(Entity):
             self._show_roles()
         elif key=='l':
             self._show_history()
+        elif key=='f5' and self.on_save is not None:
+            if self.match is None:
+                self.status_text.text="Start the expedition before saving."
+            else:
+                self.on_save()
         elif key in ('space','backspace','f','enter','tab','c','v','o','g','h','m','b','t','k','j','p',*EQUIPMENT_KEYS):
             if self.match is None:
                 self._setup_action(key)
