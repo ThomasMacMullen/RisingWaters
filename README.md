@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Alpha 4: Event History (accepted 2026-12-29)**
+**Version 0.4 Alpha 5: Save and Load Games (acceptance candidate)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -10,6 +10,44 @@ The latest stable release remains **v0.3: Core Gameplay**.
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
+
+## v0.4 Alpha 5: Save and Load Games (acceptance candidate)
+
+Press **F5** during a normal expedition (including from the final scorecard),
+or press Esc and choose **Save Game**. Select one of four slots, enter a name
+and save. Replacing any occupied slot requires explicit confirmation. The
+title screen's **Load Game** opens the four named slots and the separate
+Recovery autosave; select an available expedition and press Load Game.
+
+![Save expedition](docs/save_slots_preview.png)
+![Load expedition](docs/load_slots_preview.png)
+
+- Save after deployment is locked, at any turn phase, or after the match ends.
+- Restore the original seed, initial deployment, crew and shared vessels,
+  flotation, hull damage, discoveries including private Scout surveys,
+  artifact sites, cargo, permanent deposits, equipment, notes, AP, active
+  team, tide, weather/forecast, marine activations, surge deadline, scores
+  and the entire Expedition Log. Future seeded outcomes continue identically.
+- Recovery is updated automatically after each committed action (including
+  arm/hold changes to private defense notes) and phase transition. A new
+  started match replaces recovery, never a named slot. Merely loading a
+  save, inspecting the board or opening a panel does not overwrite recovery.
+- No saves during deployment or tutorial; a loaded match resets camera,
+  UI selections, overlays and any uncommitted targeting/confirmation.
+- Versioned JSON, SHA-256 integrity checksum, strict types and semantic
+  validation, bounded reads and atomic file replacement. Invalid or
+  incompatible files are marked unavailable; they do not prevent startup.
+  Saves are local, unencrypted game-state files, not anti-cheat protection.
+
+Default save folder is beside the preferences file (Windows:
+`%APPDATA%/RisingWaters/saves`). Use `--save-dir PATH` for separate or
+portable test slots. Preferences are independent of saved games. The old
+recovery remains until a different normal match starts or a committed
+action occurs after loading. Save names are labels, not filenames.
+
+No gameplay or balance changes. Owner desktop acceptance is pending;
+the stable public release remains v0.3.
+See [Alpha 5 acceptance](docs/acceptance.md#v04-alpha-5-save-and-load-games).
 
 ## v0.4 Alpha 4: Event History (accepted 2026-12-29)
 
@@ -37,9 +75,9 @@ arming choices and unrevealed treasure locations are not logged.
 
 The log belongs to the active normal expedition, and remains available
 after the match ends. A new expedition or confirmed restart clears the old
-log. It is not persisted across exits, and tutorial checkpoints are not
-presented as a continuous normal expedition log. Save/load is planned for
-Alpha 5.
+log. Alpha 4 history was session-only; Alpha 5 stores and restores it with
+a saved match. Tutorial checkpoints are not presented as a continuous
+normal expedition log.
 
 ![Filtered event history](docs/history_filter_preview.png)
 
@@ -179,8 +217,8 @@ choices when it is shown, and additional diagnostic rule flags remain active.
 
 This alpha focuses on the application flow and presentation. No gameplay or
 balance rules have changed. Version 0.3 remains the published stable release;
-Alpha 1 was accepted by the project owner on 2026-12-26. There is no AI opponent, saved
-match, standalone installer or network play yet. See [Alpha 1 acceptance](docs/acceptance.md#v04-alpha-1-main-menu).
+Alpha 1 was accepted by the project owner on 2026-12-26. At that milestone
+there was no AI opponent, saved match, standalone installer or network play. See [Alpha 1 acceptance](docs/acceptance.md#v04-alpha-1-main-menu).
 
 ## Stable core gameplay baseline
 
@@ -1050,7 +1088,7 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 
 An intervening selection, camera command, panel command or other gameplay control cancels a pending restart. Key release does not cancel it.
 
-Restart clears placements, match progress, catastrophe countdown, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired/deposited artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. No game saves yet.
+Restart clears placements, match progress, catastrophe countdown, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired/deposited artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. Named saves remain on disk; beginning a new match replaces only recovery.
 
 ## Technical structure and testing
 
@@ -1131,4 +1169,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Proposed v0.4 Alpha 5: Save and Load Games.** Persist and restore complete match state, including the expedition log. Broader human balance testing remains ongoing.
+**Proposed v0.4 Beta 1: Player Experience Testing.** Integrated usability and regression testing after Alpha 5 acceptance. Broader human balance testing remains ongoing.

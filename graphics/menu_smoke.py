@@ -103,7 +103,8 @@ def run_menu_smoke(app, flow, config, screenshot=None):
     run_settings_smoke(app, flow, capture)
     run_tutorial_smoke(app, flow, capture)
     run_history_smoke(app, flow, capture)
-    print("MENU, SETTINGS, TUTORIAL AND HISTORY GRAPHICS SMOKE TEST PASSED")
+    run_save_smoke(app, flow, config, capture)
+    print("MENU, SETTINGS, TUTORIAL, HISTORY AND SAVE/LOAD GRAPHICS SMOKE TEST PASSED")
 
 
 def run_settings_smoke(app, flow, capture):
@@ -425,5 +426,177 @@ def run_history_smoke(app, flow, capture):
     assert not any(e.category is EC.MOVEMENT for e in other.match.history)
     other.input("l")
     other.input("escape")
+    menu.confirm_button.on_click()
+    assert flow.view is None
+
+
+def run_save_smoke(app, flow, config, capture):
+    from dataclasses import replace
+    from game.savegame import snapshot, RECOVERY
+    from game.tutorial import (build_checkpoint, SEED, START, SITE, SCOUT,
+                               BOAT_HEX, SAIL_HEX, STATION)
+    menu, store = flow.menu, flow.save_store
+    # Use a real match with artifact cargo, a shared vessel and permanent
+    # deposit, then restore it into a new scene and inspect actual rendering.
+    matrix_players = config.players
+    config = replace(config, seed=SEED, players=2, auto_deploy=False, calm=True,
+                     pace="standard", crew_balance="tuned", fleet_balance="tuned")
+    view = flow.start(config)
+    view.input("f5")
+    assert not menu.enabled and view.match is None
+    for placement in build_checkpoint(2).deployment.placements:
+        view.click_tile(placement.coord)
+        view.input("space")
+    view.input("enter")
+    assert store.info(RECOVERY).occupied
+    view.input("enter")
+    view.click_tile(START)
+    view.click_tile(SITE)
+    view.input("j")
+    view.click_tile(SITE)
+    view.click_tile(BOAT_HEX)
+    view.input("tab")
+    view.click_tile(SAIL_HEX)
+    view.input("tab")
+    view.input("p")
+    view.click_tile(STATION)
+    m = view.match
+    assert m.artifact_secured(SCOUT) and not m.crew[SCOUT].rescued
+    original = snapshot(flow.current_config(),view.deployment,m)
+    assert store.load(RECOVERY).match.history == m.history
+    unchanged_recovery=store.path(RECOVERY).read_bytes()
+    view.input("l")
+    view.input("l")
+    view.input("c")
+    assert store.path(RECOVERY).read_bytes() == unchanged_recovery
+    # Open save screen directly with a key, name then save a slot.
+    view.input("f5")
+    assert menu.screen == "saves" and menu.save_mode == "save"
+    assert not view.enabled and not view.ui_root.enabled
+    menu.slot_buttons["slot1"].on_click()
+    menu.save_name_field.text = "Harbor expedition"
+    capture("_save_slots")
+    app.input("enter",is_raw=True)  # disabled board cannot spend a turn
+    assert snapshot(flow.current_config(),view.deployment,m) == original
+    menu.save_action.on_click()
+    assert store.info("slot1").name == "Harbor expedition"
+    first = store.path("slot1").read_bytes()
+    # Overwrite requires a second deliberate press; Back keeps the old file.
+    menu.save_name_field.text = "Replacement"
+    menu.save_action.on_click()
+    assert menu.overwrite_pending and store.path("slot1").read_bytes() == first
+    menu.back_button.on_click()
+    assert menu.screen == "confirm"
+    menu.cancel_button.on_click()
+    assert view.enabled and m is view.match and not menu.enabled
+    # Save another name through the pause menu.
+    view.input("escape")
+    menu.pause_save_button.on_click()
+    menu.slot_buttons["slot2"].on_click()
+    menu.save_name_field.text = "Second expedition"
+    menu.save_action.on_click()
+    assert store.info("slot2").occupied
+    menu.back_button.on_click()
+    menu.confirm_button.on_click()
+    assert flow.view is None and menu.screen == "home"
+    # An invalid file remains safely marked unavailable.
+    store.path("slot3").write_text("{broken")
+    recovery_bytes = store.path(RECOVERY).read_bytes()
+    menu.load_button.on_click()
+    assert menu.screen == "saves" and menu.save_mode == "load"
+    menu.slot_buttons["slot3"].on_click()
+    assert menu.save_action.disabled and flow.view is None
+    menu.slot_buttons["slot1"].on_click()
+    capture("_load_slots")
+    menu.save_action.on_click()
+    loaded = flow.view
+    assert loaded is not view and loaded.enabled and not menu.enabled
+    assert snapshot(flow.current_config(),loaded.deployment,loaded.match) == original
+    assert loaded.match.history == m.history
+    assert loaded.crew_visuals[SCOUT].parent is loaded.vessel_visuals[loaded.match.crew[SCOUT].vessel_id]
+    assert store.path(RECOVERY).read_bytes() == recovery_bytes
+    capture("_loaded_board")
+    loaded.input("l")
+    assert loaded.history_panel.enabled and loaded.history_panel.browser.entries == m.history
+    loaded.input("l")
+    loaded.input("enter")
+    assert store.load(RECOVERY).match.phase == loaded.match.phase
+    assert store.path("slot1").read_bytes() == first
+    loaded.input("escape")
+    menu.confirm_button.on_click()
+    menu.load_button.on_click()
+    menu.slot_buttons[RECOVERY].on_click()
+    menu.save_action.on_click()
+    assert flow.view.match.phase is loaded.match.phase
+    assert not flow.view.match.finished
+    flow.view.input("escape")
+    menu.confirm_button.on_click()
+    assert flow.view is None and menu.screen == "home"
+    # Tutorial remains isolated and cannot expose or replace the recovery slot.
+    latest = store.path(RECOVERY).read_bytes()
+    menu.tutorial_button.on_click()
+    flow.view.input("f5")
+    assert not menu.enabled
+    flow.view.input("escape")
+    assert menu.pause_save_button is None
+    menu.confirm_button.on_click()
+    assert store.path(RECOVERY).read_bytes() == latest
+
+    # Exercise full-hazard restore and actual terminal scorecard for the
+    # matrix's team count, including rendered submerged hexes.
+    hazard = replace(config, seed=42, players=matrix_players, calm=False)
+    view = flow.start(hazard,start_match=True)
+    m = view.match
+    for _ in range(600):
+        if m.finished or m.tide.flooded:
+            break
+        if m.collapse_targets:
+            m.collapse(min(m.collapse_targets,key=lambda h:(m.tide.integrity[h],h)))
+        else:
+            m.advance_phase()
+    assert m.tide.flooded and not m.finished
+    store.save("slot4","Flooded expedition",flow.current_config(),view.deployment,m)
+    frozen = snapshot(flow.current_config(),view.deployment,m)
+    flow.request_menu()
+    menu.confirm_button.on_click()
+    menu.load_button.on_click()
+    menu.slot_buttons["slot4"].on_click()
+    menu.save_action.on_click()
+    view=flow.view
+    assert snapshot(flow.current_config(),view.deployment,view.match)==frozen
+    assert view.flood_visuals==view.match.tide.flooded
+    assert len(view.crew_visuals)==6*matrix_players
+    m=view.match
+    for _ in range(1200):
+        if m.finished:
+            break
+        if m.collapse_targets:
+            m.collapse(min(m.collapse_targets,key=lambda h:(m.tide.integrity[h],h)))
+        else:
+            m.advance_phase()
+    assert m.finished
+    store.save("slot4","Final expedition",flow.current_config(),view.deployment,m,overwrite=True)
+    expected=m.results
+    flow.request_menu()
+    menu.confirm_button.on_click()
+    menu.load_button.on_click()
+    menu.slot_buttons["slot4"].on_click()
+    menu.save_action.on_click()
+    view=flow.view
+    assert view.scorecard.enabled and view.match.results==expected
+    view.input("f5")
+    assert menu.screen=="saves" and not view.enabled
+    menu.slot_buttons["slot4"].on_click()
+    menu.save_action.on_click()
+    assert menu.overwrite_pending
+    menu.save_action.on_click()
+    assert store.info("slot4").phase=="Complete"
+    menu.back_button.on_click()
+    menu.cancel_button.on_click()
+    assert view.scorecard.enabled
+    view.input("l")
+    assert view.history_panel.enabled
+    view.input("l")
+    view.input("escape")
     menu.confirm_button.on_click()
     assert flow.view is None

@@ -33,6 +33,7 @@ def main():
     parser.add_argument("--classic-turns",action="store_true",help="practice with the v0.2 turn flow (no player-selected coastal stress)")
     parser.add_argument("--direct",action="store_true",help="bypass the menu and enter expedition setup")
     parser.add_argument("--settings-file",type=Path,help="use a different player preferences JSON file")
+    parser.add_argument("--save-dir",type=Path,help="use an alternate folder for expedition saves")
     parser.add_argument("--safe-display",action="store_true",help="ignore saved display settings for this launch")
     parser.add_argument("--menu-smoke-test",action="store_true",help=argparse.SUPPRESS)
     parser.add_argument("--smoke-test",action="store_true",help=argparse.SUPPRESS)
@@ -97,7 +98,9 @@ def main():
                 run_menu_smoke(app, flow, config, args.screenshot)
             app.destroy()
             return
-        flow = ApplicationFlow(config, store, preferences, warning=warning or plan.warning)
+        from game.savegame import SaveStore
+        flow = ApplicationFlow(config, store, preferences, warning=warning or plan.warning,
+                               save_store=SaveStore(args.save_dir) if args.save_dir else None)
         if launch_direct:
             flow.start(config, start_match=args.start)
         app.run()

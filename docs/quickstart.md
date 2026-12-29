@@ -1,6 +1,6 @@
-# Getting started with Rising Waters v0.4 Alpha 4
+# Getting started with Rising Waters v0.4 Alpha 5
 
-Version 0.4 Alpha 4 adds the Expedition Log to the accepted interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 Alpha 5 adds Save and Load Games to the Expedition Log, the accepted interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -17,7 +17,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 Alpha 4`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 Alpha 5`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -43,7 +43,7 @@ The Windowed/Fullscreen choice and window size take effect next launch.
 Fullscreen fills the detected monitor at its native resolution. Windowed
 size may be reduced to fit the screen. Camera speed affects the next
 expedition. Audio values are preparation for a later update, not playback
-in Alpha 4.
+in Alpha 5.
 
 Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
 `~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
@@ -79,10 +79,36 @@ World events and all teams. Browse pages with the bottom Newer/Older
 buttons, Page Up/Page Down or the mouse wheel. L, Esc or Back to game closes
 the log and resumes the same board state. O reopens scores.
 
-The complete log is available after the match, but is session-only. A new
-expedition clears the previous entries. It records public actions and results,
+The complete log is available after the match and is restored with each save.
+A new expedition starts a separate log. It records public actions and results,
 not private survey answers, held defenses or unrevealed treasure. Guided
 tutorial lessons still use their own independent checkpoints.
+
+## Save and load
+
+After pressing Enter to lock deployment and start the expedition, press
+**F5** (also available from the scorecard) or Esc > Save Game. Select one
+of four slots, enter a name (1-32 letters, digits, spaces, or - _ . '), and
+choose Save Game. Confirm before replacing an occupied slot. Back returns
+to the pause menu; Continue Playing resumes the same match. Return to Menu
+leaves the named saves and recovery intact.
+
+Choose **Load Game** from the title screen, select a named or Recovery
+slot, then Load Game. The board, turn phase, AP, exact rule state and event
+history are restored. Camera, selected pieces, overlays and unfinished
+targeting are reset. Recovery automatically updates after successful
+actions and phase changes, not after invalid actions or merely opening
+panels. Starting a new match replaces the recovery slot. Merely loading
+a match does not overwrite the existing recovery.
+
+Save files are local JSON in the `saves` folder beside the settings file
+(Windows: `%APPDATA%/RisingWaters/saves`). Use `--save-dir my-saves` for an
+isolated folder. Named saves are never automatically overwritten. Corrupt
+or incompatible files are unavailable for loading; explicitly replacing a
+named slot is allowed. Back up the folder for portability between computers
+running the same compatible build. The files contain hidden game state;
+do not inspect them during competitive play. There is no encryption.
+Setup before Enter and guided tutorial checkpoints cannot be saved.
 
 ## Start and play
 

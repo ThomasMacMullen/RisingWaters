@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4 Alpha 5: Save and Load Games (acceptance candidate)
+
+- Add four named manual slots, a separate automatic recovery slot, explicit overwrite confirmation, and the F5 / pause-menu save and title-menu load workflow.
+- Add a strict versioned local JSON snapshot including complete rule-engine state, private discoveries, permanent artifact deposits, deterministic future hazards, terminal results and public event history.
+- Check schema, checksum, known types, field coverage, board signature and game invariants before creating a loaded scene; use atomic writes and leave previous saves intact on failure.
+- Keep preferences and tutorial independent; saving requires a locked normal expedition, and loading resets transient camera and targeting state. No gameplay or balance changes. Desktop acceptance pending; v0.3 remains stable.
+
 ## v0.4 Alpha 4: Event History (accepted 2026-12-29)
 
 - Add an engine-owned, append-only public expedition log with deterministic sequence numbers, rounds, phases, teams and event categories.

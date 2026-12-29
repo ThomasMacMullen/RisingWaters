@@ -6,6 +6,7 @@ from math import cos, sin, pi, sqrt
 from ursina import Entity, Text, Button, InputField, Mesh, camera, color, window, destroy
 from game import VERSION
 from game.board import generate_board, Terrain
+from game.savegame import SaveError, RECOVERY, validate_name
 
 
 def rgb(*values):
@@ -23,7 +24,7 @@ DARK = rgb(11, 35, 46)
 
 
 class MainMenu(Entity):
-    def __init__(self, config, launch, quit_game, discard, resume, *, settings, tutorial, warning=''):
+    def __init__(self, config, launch, quit_game, discard, resume, *, settings, tutorial, save_slots, save_game, load_game, warning=''):
         super().__init__(parent=camera.ui, name="main_menu")
         self.config = config
         self.launch = launch
@@ -32,6 +33,13 @@ class MainMenu(Entity):
         self.resume = resume
         self.settings = settings
         self.tutorial = tutorial
+        self.save_slots = save_slots
+        self.save_game = save_game
+        self.load_game = load_game
+        self.save_name_field = None
+        self.save_mode = None
+        self.selected_slot = None
+        self.overwrite_pending = None
         self.warning = warning
         self.page = None
         self.seed_field = None
@@ -41,6 +49,9 @@ class MainMenu(Entity):
         self.show_home()
 
     def _page(self, name):
+        if self.save_name_field is not None:
+            self.save_name_field.active = False
+            self.save_name_field = None
         if self.seed_field is not None:
             self.seed_field.active = False
             self.seed_field = None
@@ -117,11 +128,12 @@ class MainMenu(Entity):
         self._text("RISING", .325, .269, 2.65, CREAM, centered=True)
         self._text("WATERS", .325, .181, 2.65, TEAL, centered=True)
         self._text("Evacuate. Recover. Survive.", .325, .088, .91, MUTED, centered=True)
-        self.new_game_button = self._button("New Game", .325, .016, .50, self.show_setup, primary=True, height=.053)
-        self.tutorial_button = self._button("Tutorial", .325, -.051, .50, self.tutorial, height=.053)
-        self.settings_button = self._button("Settings", .325, -.118, .50, self.settings, height=.053)
-        self.controls_button = self._button("Controls & Help", .325, -.185, .50, self.show_help, height=.053)
-        self.quit_button = self._button("Quit", .325, -.252, .50, self.quit_game, height=.053)
+        self.new_game_button = self._button("New Game", .325, .023, .50, self.show_setup, primary=True, height=.045)
+        self.load_button = self._button("Load Game", .325, -.032, .50, lambda: self.show_saves("load"), height=.045)
+        self.tutorial_button = self._button("Tutorial", .325, -.087, .50, self.tutorial, height=.045)
+        self.settings_button = self._button("Settings", .325, -.142, .50, self.settings, height=.045)
+        self.controls_button = self._button("Controls & Help", .325, -.197, .50, self.show_help, height=.045)
+        self.quit_button = self._button("Quit", .325, -.252, .50, self.quit_game, height=.045)
         self._text(f"v{VERSION}  |  Local 2-4 players", .325, -.338, .77, MUTED, centered=True)
         if self.warning:
             self._text(self.warning, 0, -.452, .79, GOLD, centered=True)
@@ -197,19 +209,110 @@ class MainMenu(Entity):
         self._rect(0, -.116, 1.20, .003, rgb(40, 77, 90))
         self._text("Turn order", -.60, -.163, 1.08, TEAL)
         self._text("Preparation  >  Maneuver  >  Coastal Collapse  >  Ocean Activity", -.60, -.212, .88)
-        self._text("Deliver artifacts and rescue crew before the Great Surge.\nEsc closes in-game panels; press again to request the main menu.",
+        self._text("Deliver artifacts and rescue crew before the Great Surge.\nF5 saves; Esc closes panels or opens the pause menu.",
                    -.60, -.284, .84, MUTED)
         self.back_button = self._button("Back", -.435, -.376, .32, self.show_home)
 
-    def show_confirmation(self, *, tutorial=False):
+    def show_confirmation(self, *, tutorial=False, can_save=False):
         self._page("confirm")
+        self.pause_save_button = None
         self._rect(0, 0, 1.13, .47, PANEL, .2)
         self._rect(0, .231, 1.13, .006, GOLD)
-        self._text("Leave the tutorial?" if tutorial else "Return to main menu?", 0, .143, 1.65, CREAM, centered=True)
-        self._text("Tutorial progress will be discarded." if tutorial else "Unsaved expedition progress will be discarded.", 0, .050, 1.03, MUTED, centered=True)
-        self._text("Continue to keep your current lesson." if tutorial else "Continue playing to keep your current expedition.", 0, -.001, .88, MUTED, centered=True)
-        self.cancel_button = self._button("Continue Playing", -.266, -.129, .47, self.resume, primary=True)
-        self.confirm_button = self._button("Return to Menu", .266, -.129, .47, self.discard)
+        self._text("Leave the tutorial?" if tutorial else "Expedition paused", 0, .143, 1.65, CREAM, centered=True)
+        self._text("Tutorial progress will be discarded." if tutorial else "Return to the menu or continue playing.", 0, .065, 1.03, MUTED, centered=True)
+        self._text("Continue to keep your current lesson." if tutorial else
+                   "Recovery autosave is separate from named saves." if can_save else
+                   "Deployment is not saved until the expedition starts.", 0, .009, .88, MUTED, centered=True)
+        if can_save:
+            self.cancel_button = self._button("Continue Playing", -.295, -.077, .49, self.resume, primary=True, height=.052)
+            self.pause_save_button = self._button("Save Game", .295, -.077, .49, lambda: self.show_saves("save"), height=.052)
+            self.confirm_button = self._button("Return to Menu", 0, -.157, .49, self.discard, height=.052)
+        else:
+            self.cancel_button = self._button("Continue Playing", -.266, -.129, .47, self.resume, primary=True)
+            self.confirm_button = self._button("Return to Menu", .266, -.129, .47, self.discard)
+
+    def show_saves(self, mode, *, selected=None, status="", name=None):
+        self._page("saves")
+        self.save_mode = mode
+        self.selected_slot = selected
+        self.overwrite_pending = None
+        self._frame("Save expedition" if mode == "save" else "Load expedition",
+                    "Choose a named slot." if mode == "save" else "Choose a named expedition or recovery autosave.")
+        self.save_infos = {info.slot:info for info in self.save_slots()
+                           if mode == "load" or info.slot != RECOVERY}
+        self.slot_buttons = {}
+        for i, info in enumerate(self.save_infos.values()):
+            y = .254 - i*.084
+            label = "Recovery" if info.slot == RECOVERY else "Slot " + info.slot[-1]
+            selected_here = selected == info.slot
+            button = self._button(label, -.51, y, .19,
+                                  lambda slot=info.slot: self.select_save_slot(slot),
+                                  height=.063, primary=selected_here, size=.86)
+            self.slot_buttons[info.slot] = button
+            self._rect(.15, y, .95, .073, FIELD if not selected_here else HOVER, .08)
+            if info.error:
+                self._text("Unavailable save", -.305, y+.016, .87, GOLD)
+                self._text(info.error[:75], -.305, y-.016, .68, MUTED)
+            elif not info.occupied:
+                self._text("Empty slot", -.305, y, .87, MUTED)
+            else:
+                self._text(info.name, -.305, y+.017, .91, CREAM)
+                details = f"R{info.round} | {info.active_team} | {info.phase} | {info.teams} teams | seed {info.seed}"
+                self._text(details[:98], -.305, y-.014, .68, MUTED)
+                # Localized wall-clock interpretation is not required for a
+                # fixed UTC timestamp; show compact recorded UTC date/time.
+                self._text(info.saved_at[:16].replace("T"," ")+" UTC", .515, y+.018, .62, MUTED, centered=True)
+        if mode == "save":
+            self._text("Name", -.60, -.142, .86, TEAL)
+            info = self.save_infos.get(selected)
+            default = name if name is not None else (info.name if info and info.name else f"Expedition {self.config.seed}"[:32])
+            self.save_name_field = InputField(parent=self.page, default_value=default,
+                                              position=(.125,-.142,-.04),scale=(.93,.048),
+                                              color=FIELD,text_color=CREAM,character_limit=32)
+            self._text("Recovery is updated automatically after committed actions.", -.60, -.208, .76, MUTED)
+        else:
+            self._text("Save files are local to this computer.", -.60, -.208, .76, MUTED)
+        self.save_status = self._text(status, -.60, -.287, .81, GOLD)
+        self.back_button = self._button("Back", -.435, -.376, .32, self.back_from_saves)
+        self.save_action = self._button("Save Game" if mode == "save" else "Load Game",
+                                        .265, -.376, .64, self.commit_save_choice, primary=True)
+        usable = selected in self.save_infos and (mode == "save" or
+                 (self.save_infos[selected].occupied and not self.save_infos[selected].error))
+        self.save_action.disabled = not usable
+
+    def select_save_slot(self, slot):
+        self.show_saves(self.save_mode, selected=slot)
+
+    def commit_save_choice(self):
+        slot = self.selected_slot
+        info = self.save_infos.get(slot)
+        if info is None:
+            return
+        try:
+            if self.save_mode == "load":
+                if info.error or not info.occupied:
+                    return
+                self.load_game(slot)
+                return
+            name = validate_name(self.save_name_field.text)
+            pending = (slot,name)
+            if info.occupied and self.overwrite_pending != pending:
+                self.overwrite_pending = pending
+                self.save_status.text = "Press Replace Save to confirm overwriting this slot."
+                self.save_action.text = "Replace Save"
+                return
+            self.save_game(slot,name,overwrite=self.overwrite_pending == pending)
+            self.show_saves("save",selected=slot,status="Expedition saved. Back returns to the pause menu.",name=name)
+        except SaveError as exc:
+            self.save_status.text = str(exc)
+            self.overwrite_pending = None
+            self.save_action.text = "Save Game" if self.save_mode == "save" else "Load Game"
+
+    def back_from_saves(self):
+        if self.save_mode == "save":
+            self.show_confirmation(can_save=True)
+        else:
+            self.show_home()
 
     def input(self, key):
         if key != "escape":
@@ -217,11 +320,16 @@ class MainMenu(Entity):
         if self.screen == "confirm":
             self.resume()
             return True  # Consume Esc so the resumed board cannot reopen the dialog.
+        if self.screen == "saves":
+            self.back_from_saves()
+            return True
         if self.screen in ("setup", "help", "settings"):
             self.show_home()
             return True
 
     def hide(self):
+        if self.save_name_field is not None:
+            self.save_name_field.active = False
         if self.seed_field is not None:
             self.seed_field.active = False
         self.enabled = False
