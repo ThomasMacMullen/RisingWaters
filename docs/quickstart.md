@@ -1,11 +1,11 @@
-# Getting started with Rising Waters v0.4 Beta 1
+# Getting started with Rising Waters v0.4 RC1
 
-Version 0.4 Beta 1 is the accepted feature-freeze development build. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 RC1 is the feature-freeze release candidate. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
 
-1. Extract the release ZIP to a new directory; do not overwrite your existing working game.
+1. Download the source ZIP for the intended version, then extract it to a new directory; do not overwrite your existing working game. Open the inner folder containing `main.py`.
 2. Open PowerShell in the extracted directory that contains `main.py` and
    `requirements.txt`. Python 3.12 is the recommended interpreter.
 3. Create a local environment, install the pinned engine and identify the build:
@@ -13,14 +13,32 @@ Ursina; no standalone installer yet.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe main.py --version
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 Beta 1`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 RC1`. RC1 uses the pinned Ursina requirement; pip resolves its transitive dependencies. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
+
+### Linux (source installation)
+
+Use Python 3.12 and a graphical desktop with working graphics drivers.
+The offscreen CI environment is not a substitute for a real desktop.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
+.venv/bin/python main.py --version
+.venv/bin/python main.py
+```
+
+Python 3.13 is covered by engine-only automated tests; Python 3.12 is the
+documented graphics/install target. macOS desktop installation has not been
+verified for RC1.
 
 ### PyCharm
 
@@ -43,7 +61,7 @@ The Windowed/Fullscreen choice and window size take effect next launch.
 Fullscreen fills the detected monitor at its native resolution. Windowed
 size may be reduced to fit the screen. Camera speed affects the next
 expedition. Audio values are preparation for a later update, not playback
-in Beta 1.
+in RC1.
 
 Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
 `~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
@@ -103,7 +121,7 @@ a match does not overwrite the existing recovery. If an autosave fails, a
 persistent warning appears on the board and in the pause/save menus and
 results screen; the prior recovery stays intact. Save an independent named
 slot if possible, and check the save folder's permissions. The next committed
-action retries recovery. Alpha 5 saves remain compatible.
+action retries recovery. Alpha 5 and Beta 1 saves remain compatible; the save schema is unchanged.
 
 Save files are local JSON in the `saves` folder beside the settings file
 (Windows: `%APPDATA%/RisingWaters/saves`). Use `--save-dir my-saves` for an
@@ -149,12 +167,26 @@ tuned crew and fleet. There are 3, 5 or 6 starting boats for 2, 3 or 4 teams.
 
 Use `--help` for all launch settings. For practice, `--calm` disables
 flooding, marine creatures and weather, but voluntary swimming still uses
-flotation. There are no saved matches, online sessions or CPU opponents yet;
-players share the same computer. Exit or restart discards the current match.
+flotation. Players share the same computer; online sessions and CPU opponents
+are not implemented. Exit or restart discards uncommitted UI state, but named
+saves and the latest successful recovery file remain available. Starting
+another normal match replaces the recovery file.
 
 ## Troubleshooting and regression checks
 
-Use the [Alpha 2 acceptance checklist](acceptance.md#v04-alpha-2-settings-and-preferences)
-to reproduce behaviors. For this milestone the version command prints
-`Rising Waters v0.4 Alpha 2`. Report anything unexpected, including the seed, number
-of teams, selected profiles, phase, and the steps that produced the problem.
+Use the [RC1 acceptance checklist](acceptance.md#v04-rc1-release-readiness)
+to reproduce behaviors. Confirm `Rising Waters v0.4 RC1` with `--version`.
+If the window opens offscreen or fullscreen fails, launch with `--safe-display`.
+For a clean acceptance session without touching your normal preferences or saves:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --safe-display --settings-file rc1-test/settings.json --save-dir rc1-test/saves
+```
+
+Back up existing named saves before testing, and keep the old game folder.
+Report unexpected behavior with the version, operating system, Python
+version, seed, team count, profiles, phase, and exact steps. If installing
+dependencies fails, include the pip error and the interpreter path.
+
+RC1 is local play only and requires Python/Ursina. No installer, network play,
+CPU opponent, or audio playback is provided.

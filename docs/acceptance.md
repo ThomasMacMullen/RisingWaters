@@ -1,5 +1,37 @@
 # Rising Waters acceptance checklist
 
+## v0.4 RC1: Release Readiness
+
+**Candidate status:** Beta 1 is accepted. Feature freeze: only version,
+release documentation and verification tooling changed. The following checks
+are for the exact source candidate; keep your Beta 1 directory and back up
+existing local saves. No stable release is authorized by this checklist alone.
+
+### Desktop acceptance
+
+- [ ] Extract the exact RC1 ZIP into a new folder with spaces in its path.
+- [ ] Create a clean Python 3.12 virtual environment per the [quick-start guide](quickstart.md), install requirements, run `python -m pip check`, and confirm `python main.py --version` prints Rising Waters v0.4 RC1.
+- [ ] Open the title menu on Windows. Test Settings, Controls & Help, Tutorial and New Game. Complete a tutorial lesson and cancel a pause. Check display adjustment and actual fullscreen; recover via `--safe-display` if needed.
+- [ ] Load a copy of an Alpha 5 or Beta 1 saved match using a disposable `--save-dir`; verify exact round, phase, AP, crew, cargo, score and Expedition Log. Continue, save in an independent slot, exit, relaunch and load. Original save remains intact.
+- [ ] Play a complete full-hazard expedition through its terminal results (including at least one shared vessel, artifact deposit and rescue if available); verify final scorecard, history and saved final results. Repeat key navigation with 2, 3 and 4 teams.
+- [ ] Verify named save overwrite confirmation and recovery warnings with isolated test data; check recovery updates after committed actions, not inspection.
+- [ ] Inspect the 960x540 and usual display; check shortcuts, title/menu version, tooltips, and labels. Return to menu, start a new match, and confirm no prior match leaks.
+- [ ] Confirm the README, installation steps and release notes describe the actual build. Audio settings are placeholders; no standalone installer is included.
+
+### Automated release gate
+
+Source archive checks reject missing core files, corrupt ZIPs, unsafe paths,
+case-insensitive duplicate filenames and local state/build artifacts. The
+extracted-source job installs dependencies in a clean environment, checks
+dependency consistency, runs launcher version/help and imports, then tests
+save compatibility and deterministic continuation. Linux additionally runs
+the real offscreen menu lifecycle; Windows clean installation is not an
+interactive desktop or driver test. The full engine and 2–4-team graphical
+matrices remain required.
+
+Accept RC1 only after the project owner tests the candidate and reports
+acceptance. Then prepare the stable v0.4 version with the same gameplay.
+
 ## v0.4 Beta 1: Player Experience Testing
 
 **Milestone accepted:** The project owner accepted Beta 1 on 2026-12-29. All 314 engine tests, 2–4-team graphical gameplay and menu/settings/tutorial/history/save-load regressions, targeted 960x540 four-team checks and both six-job candidate CI workflows passed. Individual manual checklist items were not separately reported; the checklist remains available for repeatable regression testing. Feature freeze remains in effect. Use a disposable settings file and save directory for failure tests.

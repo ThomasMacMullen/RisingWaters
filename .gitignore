@@ -16,3 +16,9 @@ build/
 .coverage
 htmlcov/
 *.log
+
+# Local playtest state and generated source archives
+rc1-test/
+saves/
+settings.json
+source archive.zip

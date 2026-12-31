@@ -293,3 +293,31 @@ class SaveGameTests(TestCase):
                 self.store.save(RECOVERY,"Completed expedition",c,d,resumed,overwrite=True)
                 final = SaveStore(self.store.directory).load(RECOVERY)
                 self.assertEqual(final.match.results,m.results)
+
+    def test_accepted_beta1_fixture_continues_through_rc(self):
+        fixture = Path(__file__).parent / "fixtures" / "beta1-save.json"
+        original = fixture.read_bytes()
+        raw = json.loads(original)
+        self.assertEqual(raw["payload"]["game_version"], "0.4 Beta 1")
+        self.store.directory.mkdir()
+        path = self.store.path("slot1")
+        path.write_bytes(original)
+        restored = self.store.load("slot1")
+        c,d,m = make(GameConfig(seed=731,players=4))
+        for _ in range(48):
+            step(m)
+        self.assertEqual(snapshot(c,d,m),raw["payload"]["expedition"])
+        self.assertEqual(snapshot(c,d,m),
+                         snapshot(restored.config,restored.deployment,restored.match))
+        for _ in range(1400):
+            if m.finished:
+                break
+            step(m)
+            step(restored.match)
+        self.assertTrue(m.finished and restored.match.finished)
+        self.assertEqual(snapshot(c,d,m),
+                         snapshot(restored.config,restored.deployment,restored.match))
+        self.store.save("slot2","Continued in RC1",restored.config,
+                        restored.deployment,restored.match)
+        self.assertEqual(self.store.load("slot2").match.results,m.results)
+        self.assertEqual(path.read_bytes(),original)

@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.4 RC1: Release Readiness (acceptance candidate)
+
+- Advance version identification to v0.4 RC1, with no gameplay, balance,
+  settings schema, save schema, graphics or dependency changes.
+- Add clean source-archive validation and installation checks on Windows and
+  Linux using a fresh Python 3.12 environment, dependency consistency check,
+  launcher diagnostics and extracted-source save tests.
+- Verify a genuine Beta 1 four-team save continues deterministically to final
+  results, without changing the original file. Retain the Alpha 5 fixture.
+- Correct obsolete quick-start references to unsaved matches and Alpha 2;
+  prepare the v0.4 release notes and RC1 desktop checklist. Source-only release,
+  owner acceptance pending. v0.3 remains the published stable release.
+
 ## v0.4 Beta 1: Player Experience Testing (accepted 2026-12-29)
 
 - Freeze gameplay and retain all accepted v0.4 alpha features and v0.3 balance profiles.

@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.4 Beta 1: Player Experience Testing (accepted 2026-12-29)**
+**Version 0.4 RC1: Release Readiness (acceptance candidate)**
 
 The latest stable release remains **v0.3: Core Gameplay**.
 
@@ -10,6 +10,21 @@ The latest stable release remains **v0.3: Core Gameplay**.
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
+
+## v0.4 RC1: Release Readiness
+
+Beta 1 is accepted. This release candidate keeps the same gameplay, balance,
+graphics, settings and save schema. RC1 verifies the source-package installation
+in a fresh Python 3.12 virtual environment, including directories with spaces,
+dependency consistency, launcher diagnostics, and Alpha 5/Beta 1 save/resume.
+
+- [Release notes draft](docs/v04_release_notes.md)
+- [RC1 acceptance checklist](docs/acceptance.md#v04-rc1-release-readiness)
+- [Installation guide](docs/quickstart.md)
+
+This is a source-only candidate, not a standalone executable or installer.
+The latest stable public release remains v0.3 until RC1 is accepted and v0.4
+is published. Audio playback is planned for v0.5.
 
 ## v0.4 Beta 1: Player Experience Testing
 
@@ -1194,4 +1209,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**v0.4 RC1: Release Readiness.** Beta 1 is accepted. Final regression, documentation and release-readiness checks precede stable v0.4 publication. Broader human balance testing remains ongoing.
+**Next: v0.4 stable publication.** RC1 awaits project owner acceptance; only final release verification and version identification should follow. Broader human balance testing remains ongoing.
