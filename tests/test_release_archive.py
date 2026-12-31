@@ -1,7 +1,7 @@
 """Source release packaging checks independent of the graphics engine."""
 from io import BytesIO
 from unittest import TestCase
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from tools.verify_source_archive import REQUIRED, validate_archive
 
@@ -13,7 +13,12 @@ class ReleaseArchiveTests(TestCase):
             for path in sorted(REQUIRED - set(omit)):
                 archive.writestr("Rising Waters/" + path, "fixture")
             for path in extra:
-                archive.writestr(path, "unexpected")
+                # Preserve the deliberate malformed raw member name even
+                # when this fixture is created on Windows. ZipInfo normally
+                # converts backslashes to forward slashes in its constructor.
+                member = ZipInfo("fixture")
+                member.filename = path
+                archive.writestr(member, "unexpected")
         return ZipFile(buf)
 
     def test_source_tree_with_space_in_root(self):

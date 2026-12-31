@@ -32,9 +32,11 @@ def validate_archive(archive: ZipFile) -> str:
     """Require one enclosing directory, core files, and no local artifacts."""
     roots, files, seen = set(), set(), set()
     for info in archive.infolist():
-        name = info.filename
+        # Windows ZipInfo.filename normalizes backslashes; inspect the
+        # original member name before platform-specific normalization.
+        name = info.orig_filename
         parts = name.rstrip("/").split("/")
-        if (not name or "\\" in name or ":" in name
+        if (not name or "\\" in name or ":" in name or "\x00" in name
                 or any(part in ("", ".", "..") for part in parts)):
             raise ValueError(f"Unsafe archive path: {name!r}")
         if stat.S_ISLNK(info.external_attr >> 16):
