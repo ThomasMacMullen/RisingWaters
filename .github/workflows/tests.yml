@@ -65,3 +65,33 @@ jobs:
 
       - name: Run offscreen menu, settings, tutorial, history, save/load and application lifecycle smoke test
         run: python main.py --players ${{ matrix.players }} --menu-smoke-test
+
+  source-install:
+    name: Clean source install / ${{ matrix.os }} / Python 3.12
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            graphics: '--graphics'
+          - os: windows-latest
+            graphics: ''
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      EGL_PLATFORM: surfaceless
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install software rendering libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri
+      - name: Extract and install tracked source archive
+        shell: bash
+        run: |
+          git archive --format=zip --prefix="Rising Waters/" -o "source archive.zip" HEAD
+          python tools/verify_source_archive.py "source archive.zip" --expected-version "$(python -c 'import sys; from game import VERSION; sys.stdout.write("Rising Waters v"+VERSION)')" ${{ matrix.graphics }}

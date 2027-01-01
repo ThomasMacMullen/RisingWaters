@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current stable release: **v0.3** (Core Gameplay). Latest accepted development milestone: **v0.4 Beta 1** (Player Experience Testing), accepted 2026-12-29. Next milestone: **v0.4 RC1** (Release Readiness).
+Stable build: **v0.4** (Player Experience), promoted from RC1 accepted on 2027-01-01. Next development milestone: **v0.5 Alpha 1** (Terrain, Ocean and Lighting).
 
 ## Core gameplay
 
@@ -35,7 +35,8 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 - [x] **Alpha 5 acceptance:** Project owner accepted the build on 2026-12-29; 312 engine tests, 2–4-team graphical regressions, the 960x540 save/load walkthrough and both six-job CI runs passed.
 - [x] **Beta 1: Player Experience Testing.** Feature freeze: recovery failure visibility, save menu refinement, Alpha 5 compatibility, repeated disk-resume matches and integrated regression testing.
 - [x] **Beta 1 acceptance:** Project owner accepted Beta 1 on 2026-12-29; 314 engine tests, 2–4-team graphical regressions, targeted 960x540 walkthrough and both six-job CI workflows passed.
-- [ ] **RC1:** Final release-readiness validation after Beta 1 acceptance.
+- [x] **RC1:** Source-package installation validation, final regression, Alpha 5 and Beta 1 save compatibility, and release documentation. 321 engine tests and all 16 CI jobs passed; project owner accepted RC1 on 2027-01-01.
+- [x] **v0.4 stable build:** Promote accepted RC1 with unchanged gameplay; publish the source-only GitHub release after final version verification.
 
 ## Proposed subsequent releases
 
@@ -49,7 +50,7 @@ Current stable release: **v0.3** (Core Gameplay). Latest accepted development mi
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
 
-Beta 1 is accepted. Continue feature freeze and proceed to v0.4 RC1 release readiness.
+v0.4 is the stable player-experience build. v0.5 graphics and audio development should preserve this gameplay baseline.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 
