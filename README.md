@@ -1,8 +1,6 @@
 # Rising Waters
 
-**Version 0.4 RC1: Release Readiness (acceptance candidate)**
-
-The latest stable release remains **v0.3: Core Gameplay**.
+**Version 0.4: Player Experience (stable build)**
 
 [![Engine tests](https://github.com/ThomasMacMullen/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/ThomasMacMullen/RisingWaters/actions/workflows/tests.yml)
 
@@ -11,20 +9,28 @@ The latest stable release remains **v0.3: Core Gameplay**.
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
 
-## v0.4 RC1: Release Readiness
+## v0.4: Player Experience
 
-Beta 1 is accepted. This release candidate keeps the same gameplay, balance,
-graphics, settings and save schema. RC1 verifies the source-package installation
-in a fresh Python 3.12 virtual environment, including directories with spaces,
-dependency consistency, launcher diagnostics, and Alpha 5/Beta 1 save/resume.
+Version 0.4 promotes the release candidate accepted by the project owner on
+January 1, 2027. It retains the accepted v0.3 rules and balance and all v0.4
+player-experience features:
 
-- [Release notes draft](docs/v04_release_notes.md)
-- [RC1 acceptance checklist](docs/acceptance.md#v04-rc1-release-readiness)
+- Title menu, new-game configuration, persistent settings and controls help.
+- Eight interactive tutorial lessons.
+- Searchable-by-category, round and team Expedition Log.
+- Four named local save slots and automatic recovery, with exact deterministic
+  continuation of compatible Alpha 5 and Beta 1 saves.
+
+RC1 passed 321 engine tests, the eight-job Windows/Linux push and PR workflows
+(16 jobs total), and isolated source installation with save compatibility
+checks. The stable build changes only version identification and documentation.
+
+- [Release notes](docs/v04_release_notes.md)
+- [Acceptance checklist](docs/acceptance.md#v04-rc1-release-readiness)
 - [Installation guide](docs/quickstart.md)
 
-This is a source-only candidate, not a standalone executable or installer.
-The latest stable public release remains v0.3 until RC1 is accepted and v0.4
-is published. Audio playback is planned for v0.5.
+This is a source-only build, not an executable or installer. Python 3.12 with
+Ursina 8.3.0 is the documented target. Audio playback is planned for v0.5.
 
 ## v0.4 Beta 1: Player Experience Testing
 
@@ -86,7 +92,7 @@ action occurs after loading. Save names are labels, not filenames.
 
 No gameplay or balance changes. The project owner accepted Alpha 5 on
 2026-12-29. All 312 engine tests, 2–4-team graphical regressions and
-both six-job CI runs passed. The stable public release remains v0.3.
+both six-job CI runs passed. At that milestone, v0.3 remained the stable public release.
 See [Alpha 5 acceptance](docs/acceptance.md#v04-alpha-5-save-and-load-games).
 
 ## v0.4 Alpha 4: Event History (accepted 2026-12-29)
@@ -123,7 +129,7 @@ normal expedition log.
 
 No rules or balance settings have changed. The project owner accepted
 Alpha 4 on 2026-12-29. All 297 engine tests and both six-job CI runs
-passed. The stable public release remains v0.3.
+passed. At that milestone, v0.3 remained the stable public release.
 See [Alpha 4 acceptance](docs/acceptance.md#v04-alpha-4-event-history).
 
 ## v0.4 Alpha 3: Interactive Tutorial (accepted 2026-12-29)
@@ -160,7 +166,7 @@ and the in-game guide or launch a Calm Practice match.
 
 ![Tutorial final scorecard](docs/tutorial_results_preview.png)
 
-No normal expedition rules or balance have changed. The project owner accepted the tutorial on 2026-12-29. All 283 engine tests, the two-, three-, and four-team offscreen regressions, and the original 12 GitHub CI jobs passed. The published stable release remains v0.3.
+No normal expedition rules or balance have changed. The project owner accepted the tutorial on 2026-12-29. All 283 engine tests, the two-, three-, and four-team offscreen regressions, and the original 12 GitHub CI jobs passed. At that milestone, v0.3 remained the published stable release.
 See [Alpha 3 acceptance](docs/acceptance.md#v04-alpha-3-interactive-tutorial).
 
 ## v0.4 Alpha 2: Settings and Preferences
@@ -211,7 +217,7 @@ default. A saved Auto-fill preference does not bypass the main menu.
 
 No board rules, balances, turn sequence or scores have changed. The project
 owner confirmed all Alpha 2 desktop acceptance checks passed on 2026-12-28.
-The published stable release remains v0.3. See
+At that milestone, v0.3 remained the published stable release. See
 [Alpha 2 acceptance](docs/acceptance.md#v04-alpha-2-settings-and-preferences).
 
 ![A minority expedition servicing a contested vessel](docs/shared_helm_preview.png)
@@ -256,7 +262,7 @@ continue to bypass it with their original semantics. Launch flags initialize men
 choices when it is shown, and additional diagnostic rule flags remain active.
 
 This alpha focuses on the application flow and presentation. No gameplay or
-balance rules have changed. Version 0.3 remains the published stable release;
+balance rules have changed. At that milestone, v0.3 remained the published stable release;
 Alpha 1 was accepted by the project owner on 2026-12-26. At that milestone
 there was no AI opponent, saved match, standalone installer or network play. See [Alpha 1 acceptance](docs/acceptance.md#v04-alpha-1-main-menu).
 
@@ -1196,7 +1202,7 @@ RisingWaters/
 
 Run: `python -m unittest discover -s tests -v`.
 
-All 231 engine tests passed, including seven new pacing and scripted-playtest cases
+The earlier gameplay milestone passed 231 engine tests, including seven new pacing and scripted-playtest cases
 and 224 regression tests. The structured-turn tests cover strict
 phase transitions, eligibility/elevation, invalid targets, immediate stranding,
 flotation grace, jackets, boarding, no-target skips, round wrap, complete
@@ -1209,4 +1215,4 @@ The project owner accepted Alpha 1 on 2026-12-26; repeatable desktop regression 
 
 ## Next milestone
 
-**Next: v0.4 stable publication.** RC1 awaits project owner acceptance; only final release verification and version identification should follow. Broader human balance testing remains ongoing.
+**Next: v0.5 Graphics and Audio.** Begin with terrain, ocean and lighting; keep the stable v0.4 rule engine unchanged. Broader human balance testing remains ongoing.

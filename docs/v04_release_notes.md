@@ -1,6 +1,6 @@
-# Rising Waters v0.4: Player Experience release notes (draft)
+# Rising Waters v0.4: Player Experience
 
-Status: RC1 acceptance candidate. Stable v0.4 is not yet published.
+Stable build promoted from RC1 accepted by the project owner on January 1, 2027.
 
 Rising Waters v0.4 makes the original local island-evacuation strategy game
 easier to start, learn and resume, while preserving the accepted v0.3 rules
@@ -27,15 +27,17 @@ recovery checkpoint, not named slots. Previous v0.3 had no persisted matches.
 
 ## Verification and scope
 
-RC1 keeps gameplay, balance, settings and save schema unchanged. The full
-regression suite, 2–4-team offscreen graphics and clean source-install jobs
-must pass. Windows desktop and fullscreen verification and release approval
-remain with the project owner.
+No gameplay, balance, graphical, settings or save schema changes after RC1.
+RC1 passed 321 engine tests, 18 extracted-source save tests, 2–4-team offscreen
+graphics, and all 16 CI jobs across the Windows/Linux push and PR workflows.
+The project owner accepted RC1; individual desktop checklist outcomes were
+not separately reported. Broader competitive human and macOS desktop testing
+remain outside this release.
 
 Distribution is source-only; no executable, installer, bundled dependency
 wheels, online play, CPU opponents or music/sound effects. Audio volume
 settings are placeholders for v0.5. The repository currently has no explicit
-project license; this draft does not grant a new license or redistribute
+project license; this release does not grant a new license or redistribute
 third-party packages. Dependencies are installed separately with pip.
 
 ## Coming next

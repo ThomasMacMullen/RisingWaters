@@ -2,15 +2,21 @@
 
 ## v0.4 RC1: Release Readiness
 
-**Candidate status:** Beta 1 is accepted. Feature freeze: only version,
-release documentation and verification tooling changed. The following checks
-are for the exact source candidate; keep your Beta 1 directory and back up
-existing local saves. No stable release is authorized by this checklist alone.
+**Accepted:** The project owner accepted v0.4 RC1 on 2027-01-01.
+Individual desktop checklist outcomes were not separately reported.
+The corrected RC1 (commit `f4b6e02f74d4f50bfc344846304743682fc4f677`)
+passed 321 local engine tests, 18 extracted-source save tests, an isolated
+offscreen menu walkthrough, and both eight-job CI workflows
+([develop](https://github.com/ThomasMacMullen/RisingWaters/actions/runs/52901250985),
+[PR](https://github.com/ThomasMacMullen/RisingWaters/actions/runs/52901255521)).
+The stable upgrade changes version identification and documentation only;
+the checks below remain available for repeatable regression testing.
+Keep your previous directory and back up existing local saves.
 
 ### Desktop acceptance
 
 - [ ] Extract the exact RC1 ZIP into a new folder with spaces in its path.
-- [ ] Create a clean Python 3.12 virtual environment per the [quick-start guide](quickstart.md), install requirements, run `python -m pip check`, and confirm `python main.py --version` prints Rising Waters v0.4 RC1.
+- [ ] Create a clean Python 3.12 virtual environment per the [quick-start guide](quickstart.md), install requirements, run `python -m pip check`, and confirm `python main.py --version` prints Rising Waters v0.4 for stable (v0.4 RC1 for the candidate).
 - [ ] Open the title menu on Windows. Test Settings, Controls & Help, Tutorial and New Game. Complete a tutorial lesson and cancel a pause. Check display adjustment and actual fullscreen; recover via `--safe-display` if needed.
 - [ ] Load a copy of an Alpha 5 or Beta 1 saved match using a disposable `--save-dir`; verify exact round, phase, AP, crew, cargo, score and Expedition Log. Continue, save in an independent slot, exit, relaunch and load. Original save remains intact.
 - [ ] Play a complete full-hazard expedition through its terminal results (including at least one shared vessel, artifact deposit and rescue if available); verify final scorecard, history and saved final results. Repeat key navigation with 2, 3 and 4 teams.
@@ -29,8 +35,7 @@ the real offscreen menu lifecycle; Windows clean installation is not an
 interactive desktop or driver test. The full engine and 2–4-team graphical
 matrices remain required.
 
-Accept RC1 only after the project owner tests the candidate and reports
-acceptance. Then prepare the stable v0.4 version with the same gameplay.
+Owner acceptance is recorded above. Final stable CI and version verification precede release publication. The acceptance checklist does not imply broader competitive human or macOS testing.
 
 ## v0.4 Beta 1: Player Experience Testing
 

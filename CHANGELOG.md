@@ -1,6 +1,18 @@
 # Changelog
 
-## v0.4 RC1: Release Readiness (acceptance candidate)
+## v0.4: Player Experience (stable build)
+
+- Promote RC1, accepted by the project owner on 2027-01-01, to stable version
+  identification. Gameplay, balance, saves, settings, graphics and dependencies
+  are unchanged.
+- Include the title menu, settings, guided tutorial, Expedition Log and local
+  save/load and recovery from the accepted v0.4 milestones.
+- RC1 verification: 321 engine tests, 18 extracted-source save tests, 2–4-team
+  graphical checks and all 16 Windows/Linux CI jobs passed.
+- Distribution remains source-only. Broader competitive human playtesting,
+  macOS desktop testing and standalone packaging are not part of this release.
+
+## v0.4 RC1: Release Readiness (accepted 2027-01-01)
 
 - Advance version identification to v0.4 RC1, with no gameplay, balance,
   settings schema, save schema, graphics or dependency changes.
@@ -11,7 +23,8 @@
   results, without changing the original file. Retain the Alpha 5 fixture.
 - Correct obsolete quick-start references to unsaved matches and Alpha 2;
   prepare the v0.4 release notes and RC1 desktop checklist. Source-only release,
-  owner acceptance pending. v0.3 remains the published stable release.
+  owner acceptance subsequently reported on 2027-01-01. No gameplay changes
+  after RC1.
 
 ## v0.4 Beta 1: Player Experience Testing (accepted 2026-12-29)
 

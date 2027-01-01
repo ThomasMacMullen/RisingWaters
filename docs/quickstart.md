@@ -1,6 +1,6 @@
-# Getting started with Rising Waters v0.4 RC1
+# Getting started with Rising Waters v0.4
 
-Version 0.4 RC1 is the feature-freeze release candidate. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Version 0.4 is the stable player-experience build. It integrates Save and Load Games, the Expedition Log, interactive tutorial, Settings and Preferences, menu and stable v0.3 rules of the original Rising Waters local strategy game. It uses Python and
 Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -18,7 +18,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.4 RC1`. RC1 uses the pinned Ursina requirement; pip resolves its transitive dependencies. If `py -3.12` is not
+The version command prints `Rising Waters v0.4`. Version 0.4 uses the pinned Ursina requirement; pip resolves its transitive dependencies. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -38,7 +38,7 @@ python3.12 -m venv .venv
 
 Python 3.13 is covered by engine-only automated tests; Python 3.12 is the
 documented graphics/install target. macOS desktop installation has not been
-verified for RC1.
+verified for v0.4.
 
 ### PyCharm
 
@@ -61,7 +61,7 @@ The Windowed/Fullscreen choice and window size take effect next launch.
 Fullscreen fills the detected monitor at its native resolution. Windowed
 size may be reduced to fit the screen. Camera speed affects the next
 expedition. Audio values are preparation for a later update, not playback
-in RC1.
+in v0.4.
 
 Settings live in `%APPDATA%/RisingWaters/settings.json` on Windows,
 `~/.config/rising-waters/settings.json` on Linux (or the XDG config directory),
@@ -174,13 +174,13 @@ another normal match replaces the recovery file.
 
 ## Troubleshooting and regression checks
 
-Use the [RC1 acceptance checklist](acceptance.md#v04-rc1-release-readiness)
-to reproduce behaviors. Confirm `Rising Waters v0.4 RC1` with `--version`.
+Use the [release acceptance checklist](acceptance.md#v04-rc1-release-readiness)
+to reproduce behaviors. Confirm `Rising Waters v0.4` with `--version`.
 If the window opens offscreen or fullscreen fails, launch with `--safe-display`.
 For a clean acceptance session without touching your normal preferences or saves:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py --safe-display --settings-file rc1-test/settings.json --save-dir rc1-test/saves
+.\.venv\Scripts\python.exe main.py --safe-display --settings-file v04-test/settings.json --save-dir v04-test/saves
 ```
 
 Back up existing named saves before testing, and keep the old game folder.
@@ -188,5 +188,5 @@ Report unexpected behavior with the version, operating system, Python
 version, seed, team count, profiles, phase, and exact steps. If installing
 dependencies fails, include the pip error and the interpreter path.
 
-RC1 is local play only and requires Python/Ursina. No installer, network play,
+Version 0.4 is local play only and requires Python/Ursina. No installer, network play,
 CPU opponent, or audio playback is provided.
